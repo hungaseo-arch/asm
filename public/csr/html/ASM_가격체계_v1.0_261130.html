@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASM 가격체계 정의서</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700;800&family=Noto+Sans+KR:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* VOICE : 사내 기준 문서, 결론 먼저, 차분한 표와 구조도
+   IDEA : 창고(WH)를 중심축에 둔 원가→판매 흐름 구조도 (archify 스타일)
+   PICTURE : 구매 → 창고 → 판매 3구역 아키텍처 다이어그램
+   COLOUR and TYPE : 아센도 BI primary #0062C6, Noto Sans KR, 다이어그램 라벨 JetBrains Mono + 한글 폴백
+   LAYOUT : 상단 4px 블루 바, 헤더, 표지 카드, 번호 목차, 장별 본문과 각주 패널 */
+:root{color-scheme:light dark;--p:#0062C6;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#1f2a33,#e6edf3);--sub:light-dark(#546E7A,#9fb2bf);--line:light-dark(#cfd8dc,#2c3a45);--soft:light-dark(#E3F2FD,#12304d);--grey:light-dark(#ECEFF1,#1b2630);--note:light-dark(#F3F3F3,#18222b);--red:light-dark(#C62828,#ff7b72);--blue:light-dark(#0062C6,#6cb6ff);--card:light-dark(#ffffff,#141e27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.65 'Noto Sans','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;overflow-x:clip;border-top:4px solid var(--p)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line)}
+.logo{font:800 22px/1 'Noto Sans KR',sans-serif;letter-spacing:.06em;color:var(--p)}
+.logo small{display:block;font:500 11px/1.4 'Noto Sans KR';letter-spacing:0;color:var(--sub);margin-top:4px}
+.hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--sub)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--p);font-weight:700;font-size:12px;white-space:nowrap}
+.cover{margin:28px 0;padding:28px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.cover .k{font:700 12px/1 'Noto Sans KR';color:var(--p);letter-spacing:.08em}
+.cover h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:10px 0 8px;text-wrap:balance}
+.cover p{margin:0;color:var(--sub)}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:20px}
+.meta div{background:var(--grey);border-radius:10px;padding:10px 14px;font-size:13px}
+.meta b{display:block;font-size:12px;color:var(--sub);font-weight:500}
+.toc{border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:34px}
+.toc h2{font-size:15px;margin:0 0 10px}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 20px}
+.toc a{display:flex;gap:10px;color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:1px dashed var(--line)}
+.toc a span{color:var(--p);font-weight:800;width:24px}
+.toc a:hover{color:var(--p)}
+section{padding:8px 0 30px}
+.kick{font:700 12px/1 'Noto Sans KR';color:var(--p);letter-spacing:.08em;margin-top:18px}
+.h2row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid var(--p);padding-bottom:8px;margin:6px 0 16px}
+h2{font-size:clamp(20px,2.4vw,26px);margin:0;line-height:1.25}
+.up{font-size:12px;color:var(--p);text-decoration:none;border:1px solid var(--p);border-radius:999px;padding:4px 10px;white-space:nowrap}
+h3{font-size:16.5px;margin:22px 0 8px}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
+.conc{background:var(--soft);border-radius:12px;padding:16px 20px;margin:10px 0}
+.conc b{color:var(--p)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+th{background:var(--soft);font-weight:700;white-space:nowrap}
+td.n{text-align:right;white-space:nowrap}
+code{font:500 12.5px 'JetBrains Mono','D2Coding','Malgun Gothic',monospace;background:var(--grey);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.ok{color:var(--blue);font-weight:700}.ng{color:var(--red);font-weight:700}.tb{color:var(--sub);font-weight:700}
+.fn{background:var(--note);border-radius:10px;padding:12px 16px;margin-top:18px;font-size:12.5px;color:var(--sub)}
+.fn ol{margin:4px 0;padding-left:18px}
+sup a{color:var(--p);text-decoration:none;font-size:11px}
+/* archify 다이어그램 */
+.arch{border:1px solid var(--line);border-radius:14px;padding:14px;background:light-dark(#fbfcfd,#0c141b)}
+.arch svg{width:100%;height:auto;display:block;font-family:'JetBrains Mono','D2Coding','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',monospace}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--sub);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+footer{border-top:1px solid var(--line);padding:16px 0 40px;color:var(--sub);font-size:12px;text-align:center}
+@media(max-width:600px){table{font-size:12.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--sub);font-size:12px}.stack td:empty{display:none}}
+@media print{.up{display:none}body{border-top:4px solid #0062C6}a{color:inherit}.arch{break-inside:avoid}section{break-inside:auto}@page{margin:14mm;@bottom-center{content:counter(page)}}}
+
+.lang{display:inline-flex;border:1px solid var(--p);border-radius:999px;overflow:hidden}
+.lang button{font:700 12px 'Noto Sans KR',sans-serif;border:0;background:transparent;color:var(--p);padding:6px 12px;min-height:32px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--p);color:#fff}
+.lang button:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.L{display:none}.L.on{display:block}
+h1.fit{white-space:nowrap;word-break:keep-all;font-size:40px}
+h1.fit.wrap{white-space:normal}
+body{word-break:keep-all;overflow-wrap:break-word}
+@media print{.lang{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><img src="../../img/ascendo-logo-horizontal.png" alt="PT ASCENDO INTERNASIONAL" style="height:30px;width:auto;display:block"></div>
+  <div class="hd"><span id="dn">ASM 가격체계 정의서</span> <span class="badge" id="bd">기준일 2026-11-30</span><span class="badge">v1.0</span><span class="lang" role="group" aria-label="Language"><button type="button" data-set="ko" aria-pressed="true">한국어</button><button type="button" data-set="id" aria-pressed="false">Indonesia</button><button type="button" data-set="en" aria-pressed="false">English</button></span></div>
+</header>
+<div class="L" data-l="ko" lang="ko">
+<div class="cover">
+  <div class="k">ASC DOCS · ASM 기준정보</div>
+  <h1 class="fit">ASM 가격체계 정의서 : 창고기준원가(WH Price) 중심 흐름</h1>
+  <p>구매가격 → 창고기준원가 → 판매가격 단계 정의와 ASM 구현 현황</p>
+  <div class="meta">
+    <div><b>적용 시스템</b>ASM (asm.ascendotyre.com)</div>
+    <div><b>관련 요청</b>CSR 122 (Landed Cost・WH Price 추가)</div>
+    <div><b>근거 메일</b>2026-11-12 제안, 11-13・11-24 회신</div>
+    <div><b>ASM 확인일</b>2026-11-30</div>
+  </div>
+</div>
+
+<nav class="toc" id="toc-ko">
+  <h2>목차</h2>
+  <ol>
+    <li><a href="#s1-ko"><span>01</span>개요 및 결론</a></li>
+    <li><a href="#s2-ko"><span>02</span>창고 중심 전체 흐름</a></li>
+    <li><a href="#s3-ko"><span>03</span>구매가격</a></li>
+    <li><a href="#s4-ko"><span>04</span>창고기준원가(WH Price)</a></li>
+    <li><a href="#s5-ko"><span>05</span>판매가격</a></li>
+    <li><a href="#s6-ko"><span>06</span>ASM 구현 현황</a></li>
+    <li><a href="#s7-ko"><span>07</span>확인 필요 사항</a></li>
+  </ol>
+</nav>
+
+<section id="s1-ko">
+  <div class="kick">01 OVERVIEW</div>
+  <div class="h2row"><h2>1. 개요 및 결론</h2><a class="up" href="#toc-ko">↑ 목차</a></div>
+  <div class="conc">
+    <b>결론</b> : 견적・판매 마진의 기준 원가는 <b>WH Price</b><sup><a href="#f1-1-ko">1</a></sup>(창고기준원가)로 일원화. 구매가격은 WH Price를 만드는 입력값, 판매가격은 WH Price 위에 쌓는 단계로 정의
+  </div>
+  <ul>
+    <li>목적 : ASM 제품 가격 항목의 명칭・정의・관리 주체・사용처 통일</li>
+    <li>범위 : 구매가격(FOB<sup><a href="#f1-2-ko">2</a></sup>・CIF<sup><a href="#f1-3-ko">3</a></sup>・Landed Cost<sup><a href="#f1-4-ko">4</a></sup>・로컬 구매가), 창고기준원가(WH Price), 회계원가(Finance Cost), 판매가격(기준단가・대리점가・소매가・소비자가)</li>
+    <li>공통 기준 : 모든 IDR 가격은 PPN<sup><a href="#f1-5-ko">5</a></sup> 별도. 구매단가는 USD 소수점 둘째 자리, 판매가격은 IDR 정수</li>
+    <li>현행 상태 : WH Price는 ASM에 구현되어 견적 마진에 적용 중. Landed Cost・대리점가・소매가・소비자가는 ASM 미반영</li>
+  </ul>
+  <div class="fn"><b>각주</b><ol>
+    <li id="f1-1-ko">WH Price (Warehouse Price / Harga Gudang / 창고기준원가) : 자사 창고 입고 시점 기준의 관리용 원가. CIF + 공통비용, 관리환율 적용</li>
+    <li id="f1-2-ko">FOB (Free On Board / Harga FOB / 본선인도가격) : 선적항 본선 적재까지의 공급사 가격, 운임・보험 제외 (ICC Incoterms 2020)</li>
+    <li id="f1-3-ko">CIF (Cost, Insurance and Freight / Harga CIF / 운임보험료포함가격) : FOB + 해상운임 + 해상보험료 (ICC Incoterms 2020)</li>
+    <li id="f1-4-ko">Landed Cost (Biaya Sampai Gudang / 입고원가) : CIF에 관세・통관・항만・내륙운송비를 더한 실적 기준 총원가</li>
+    <li id="f1-5-ko">PPN (Pajak Pertambahan Nilai / 부가가치세) : 수입 PPN은 매입세액으로 공제되므로 원가에서 제외</li>
+  </ol></div>
+</section>
+
+<section id="s2-ko">
+  <div class="kick">02 ARCHITECTURE</div>
+  <div class="h2row"><h2>2. 창고 중심 전체 흐름</h2><a class="up" href="#toc-ko">↑ 목차</a></div>
+  <p>구매 구역의 가격이 창고(WH Price)로 모이고, 판매 구역의 모든 가격과 견적 마진이 WH Price를 기준으로 계산되는 구조</p>
+  <div class="arch">
+<svg viewBox="0 0 1160 610" role="img" aria-label="구매에서 창고를 거쳐 판매로 이어지는 가격 흐름 구조도">
+<defs>
+  <marker id="ar-ko" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#546E7A"/></marker>
+  <marker id="arb-ko" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0062C6"/></marker>
+</defs>
+<!-- 그룹 -->
+<g fill="none" stroke-dasharray="6 5" stroke-width="1.4">
+  <rect x="16" y="40" width="340" height="540" rx="14" stroke="#90A4AE"/>
+  <rect x="396" y="40" width="360" height="540" rx="14" stroke="#0062C6"/>
+  <rect x="796" y="40" width="348" height="540" rx="14" stroke="#66BB6A"/>
+</g>
+<g font-size="13" font-weight="700">
+  <text x="32" y="30" fill="#546E7A">SOURCING · 구매가격</text>
+  <text x="412" y="30" fill="#0062C6">WAREHOUSE · 창고기준원가</text>
+  <text x="812" y="30" fill="#2E7D32">SALES · 판매가격</text>
+</g>
+<!-- 연결선 -->
+<g fill="none" stroke="#546E7A" stroke-width="1.6">
+  <path d="M186,148 L186,190" marker-end="url(#ar-ko)"/>
+  <path d="M186,258 L186,300" marker-end="url(#ar-ko)"/>
+  <path d="M336,224 L420,224" stroke="#0062C6" stroke-width="2" marker-end="url(#arb-ko)"/>
+  <path d="M336,480 L380,480 L380,300 L420,300" stroke="#0062C6" stroke-width="2" marker-end="url(#arb-ko)"/>
+  <path d="M336,334 L362,334 L362,452 L420,452" stroke-dasharray="5 4" marker-end="url(#ar-ko)"/>
+  <path d="M736,212 L770,212 L770,116 L816,116" stroke="#0062C6" stroke-width="2" marker-end="url(#arb-ko)"/>
+  <path d="M736,300 L776,300 L776,520 L816,520" stroke="#0062C6" stroke-width="2" marker-end="url(#arb-ko)"/>
+  <path d="M976,148 L976,174" marker-end="url(#ar-ko)"/>
+  <path d="M976,234 L976,260" marker-end="url(#ar-ko)"/>
+  <path d="M976,320 L976,346" marker-end="url(#ar-ko)"/>
+  <path d="M1124,116 L1136,116 L1136,500 L1124,500" stroke-dasharray="5 4" marker-end="url(#ar-ko)"/>
+</g>
+<g font-size="11" fill="#546E7A" font-weight="700" style="paint-order:stroke;stroke:light-dark(#fbfcfd,#0c141b);stroke-width:5px;stroke-linejoin:round">
+  <text x="340" y="214">CIF + 공통비용</text>
+  <text x="342" y="472">로컬</text>
+  <text x="366" y="444">실적</text>
+  <text x="740" y="204">기준</text>
+  <text x="740" y="292">원가</text>
+</g>
+<!-- 노드 -->
+<g font-size="13">
+  <!-- Sourcing -->
+  <rect x="36" y="84" width="300" height="64" rx="10" fill="#ECEFF1" stroke="#90A4AE"/>
+  <text x="50" y="108" font-weight="700" fill="#1f2a33">해외 공급사 FOB</text>
+  <text x="50" y="128" font-size="11.5" fill="#546E7A">usd_price · USD · Vendor PO 단가</text>
+  <rect x="238" y="94" width="86" height="20" rx="10" fill="#E3F2FD"/><text x="281" y="108" font-size="10.5" text-anchor="middle" fill="#0062C6" font-weight="700">ASM 구현</text>
+
+  <rect x="36" y="194" width="300" height="64" rx="10" fill="#ECEFF1" stroke="#90A4AE"/>
+  <text x="50" y="218" font-weight="700" fill="#1f2a33">CIF</text>
+  <text x="50" y="238" font-size="11.5" fill="#546E7A">FOB + 해상운임 + 해상보험료</text>
+  <rect x="238" y="204" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="281" y="218" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">항목 없음</text>
+
+  <rect x="36" y="304" width="300" height="64" rx="10" fill="#ECEFF1" stroke="#90A4AE"/>
+  <text x="50" y="328" font-weight="700" fill="#1f2a33">Landed Cost</text>
+  <text x="50" y="348" font-size="11.5" fill="#546E7A">CIF × 실제환율 + 관세·통관·운송</text>
+  <rect x="238" y="314" width="86" height="20" rx="10" fill="#FDECEA"/><text x="281" y="328" font-size="10.5" text-anchor="middle" fill="#C62828" font-weight="700">미개발</text>
+
+  <rect x="36" y="448" width="300" height="64" rx="10" fill="#ECEFF1" stroke="#90A4AE"/>
+  <text x="50" y="472" font-weight="700" fill="#1f2a33">로컬 공급사 (MTI 등)</text>
+  <text x="50" y="492" font-size="11.5" fill="#546E7A">buy_price · IDR · PPN 별도</text>
+  <rect x="238" y="458" width="86" height="20" rx="10" fill="#FDECEA"/><text x="281" y="472" font-size="10.5" text-anchor="middle" fill="#C62828" font-weight="700">값 미입력</text>
+
+  <!-- Warehouse -->
+  <rect x="420" y="160" width="316" height="170" rx="12" fill="#E3F2FD" stroke="#0062C6" stroke-width="2"/>
+  <text x="438" y="192" font-size="17" font-weight="700" fill="#0062C6">WH Price</text>
+  <text x="438" y="212" font-size="11.5" fill="#1f2a33">Warehouse Price · 창고기준원가</text>
+  <text x="438" y="240" font-size="11.5" fill="#1f2a33">· CIF + 공통비용</text>
+  <text x="438" y="260" font-size="11.5" fill="#1f2a33">· 관리환율 USD 1 = IDR 18,500</text>
+  <text x="438" y="280" font-size="11.5" fill="#1f2a33">· PPN 별도 · 월 1회 업로드</text>
+  <text x="438" y="300" font-size="11.5" fill="#1f2a33">· Purchase Cost(M) 메뉴</text>
+  <rect x="638" y="174" width="86" height="20" rx="10" fill="#ffffff"/><text x="681" y="188" font-size="10.5" text-anchor="middle" fill="#0062C6" font-weight="700">ASM 구현</text>
+
+  <rect x="420" y="420" width="316" height="64" rx="10" fill="#ffffff" stroke="#90A4AE"/>
+  <text x="438" y="444" font-weight="700" fill="#1f2a33">Finance Cost</text>
+  <text x="438" y="464" font-size="11.5" fill="#546E7A">월마감 실적원가 · 재무팀 · 회계용</text>
+  <rect x="638" y="430" width="86" height="20" rx="10" fill="#FDECEA"/><text x="681" y="444" font-size="10.5" text-anchor="middle" fill="#C62828" font-weight="700">확인 필요</text>
+
+  <text x="438" y="540" font-size="11" fill="#546E7A">WH MASTER 담당 : 구매팀 (매월 말일 기준)</text>
+  <text x="438" y="558" font-size="11" fill="#546E7A">ASM 반영 : IT (Article No. 매칭)</text>
+
+  <!-- Sales -->
+  <rect x="816" y="84" width="308" height="64" rx="10" fill="#E8F5E9" stroke="#66BB6A"/>
+  <text x="830" y="108" font-weight="700" fill="#1f2a33">Base Sales Price</text>
+  <text x="830" y="128" font-size="11.5" fill="#546E7A">기준단가 · Sell Price 통합 예정</text>
+  <rect x="1026" y="94" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="108" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">통합 미완</text>
+
+  <rect x="816" y="178" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
+  <text x="830" y="201" font-weight="700" fill="#1f2a33">대리점가</text>
+  <text x="830" y="221" font-size="11.5" fill="#546E7A">dist_price · 대리점 공급가</text>
+  <rect x="1026" y="186" width="86" height="20" rx="10" fill="#FDECEA"/><text x="1069" y="200" font-size="10.5" text-anchor="middle" fill="#C62828" font-weight="700">Excel 관리</text>
+
+  <rect x="816" y="264" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
+  <text x="830" y="287" font-weight="700" fill="#1f2a33">소매가</text>
+  <text x="830" y="307" font-size="11.5" fill="#546E7A">retail_price · 소매점 공급가</text>
+  <rect x="1026" y="272" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="286" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">미정의</text>
+
+  <rect x="816" y="350" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
+  <text x="830" y="373" font-weight="700" fill="#1f2a33">소비자가</text>
+  <text x="830" y="393" font-size="11.5" fill="#546E7A">consumer_price · 권장소비자가</text>
+  <rect x="1026" y="358" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="372" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">미정의</text>
+
+  <rect x="816" y="470" width="308" height="84" rx="10" fill="#E3F2FD" stroke="#0062C6" stroke-width="1.6"/>
+  <text x="830" y="494" font-weight="700" fill="#0062C6">Quotation · SO 마진</text>
+  <text x="830" y="514" font-size="11" fill="#1f2a33">(판매금액 − WH Price × 수량)</text>
+  <text x="830" y="532" font-size="11" fill="#1f2a33">÷ 판매금액 · 할인율 반영</text>
+  <rect x="1026" y="478" width="86" height="20" rx="10" fill="#ffffff"/><text x="1069" y="492" font-size="10.5" text-anchor="middle" fill="#0062C6" font-weight="700">적용 중</text>
+</g>
+</svg>
+  </div>
+  <div class="legend">
+    <span><i style="background:#E3F2FD;border:1px solid #0062C6"></i>ASM 구현・적용</span>
+    <span><i style="background:#FDECEA"></i>미개발・미입력・확인 필요</span>
+    <span><i style="background:#ECEFF1;border:1px solid #90A4AE"></i>미정의・통합 미완</span>
+    <span>실선 : 가격 산출 흐름 · 점선 : 참고・실적 연결</span>
+  </div>
+  <h3>흐름 요약</h3>
+  <ul>
+    <li>입고 : 수입 품목은 FOB → CIF → 공통비용 가산, 로컬 품목은 Buy Price로 WH Price 산출</li>
+    <li>창고 : WH Price를 월 1회 확정해 ASM에 업로드. 견적・판매의 단일 원가 기준</li>
+    <li>출고 : 기준단가 → 대리점가 → 소매가 → 소비자가 순으로 가산</li>
+    <li>마진 : Quotation・Sales Order에서 WH Price 대비 마진 자동 계산</li>
+    <li>회계 : Finance Cost는 월마감 실적원가로 WH Price와 분리 관리. Landed Cost는 WH Price 검증용</li>
+  </ul>
+</section>
+
+<section id="s3-ko">
+  <div class="kick">03 PURCHASE</div>
+  <div class="h2row"><h2>3. 구매가격</h2><a class="up" href="#toc-ko">↑ 목차</a></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>항목</th><th>영문 / 인니어 / 한국어</th><th>ASM 필드</th><th>정의</th><th>단위</th><th>관리 주체</th></tr></thead>
+    <tbody>
+      <tr><td>FOB</td><td>Free On Board / Harga FOB / 본선인도가격</td><td><code>usd_price</code></td><td>최근 확정 Vendor PO 단가, 운임・보험 제외</td><td>USD, 소수점 둘째 자리</td><td>구매팀</td></tr>
+      <tr><td>CIF</td><td>Cost, Insurance and Freight / Harga CIF / 운임보험료포함가격</td><td>없음 (신설 검토)</td><td>FOB + 해상운임 + 해상보험료. C&F 계약분은 보험료 가산 후 환산</td><td>USD, 소수점 둘째 자리</td><td>구매팀</td></tr>
+      <tr><td>Landed Cost</td><td>Landed Cost / Biaya Sampai Gudang / 입고원가</td><td>없음 (CSR 122 신설 제안)</td><td>CIF × 실제환율 + 관세(Bea Masuk) + 통관・항만비 + 내륙운송비</td><td>IDR, PPN 별도</td><td>자동 계산</td></tr>
+      <tr><td>로컬 구매가</td><td>Buy Price / Harga Beli Lokal / 로컬 구매가</td><td><code>buy_price</code></td><td>로컬 공급사(MTI 등) 최근 확정 Vendor PO 단가</td><td>IDR, PPN 별도</td><td>구매팀</td></tr>
+    </tbody>
+  </table></div>
+  <h3>원가 포함・제외 기준</h3>
+  <ul>
+    <li>포함 : 수입관세(Bea Masuk). 공제 불가 비용이므로 원가 처리</li>
+    <li>제외 : 수입 PPN(매입세액 공제), 수입 PPh 22(법인세 기납부세액 공제)</li>
+    <li>ASM 제품 상세의 HS Code 세율(BM・PPN・PPH) 항목은 Landed Cost 자동 계산 시 활용 가능</li>
+  </ul>
+  <div class="fn"><b>각주</b><ol>
+    <li>근거 : ICC Incoterms 2020 (FOB・CFR・CIF), PMK 34/PMK.010/2017 (수입 PPh 22). 세율은 통관 시점 현행 PMK 기준 재확인 필요</li>
+  </ol></div>
+</section>
+
+<section id="s4-ko">
+  <div class="kick">04 WAREHOUSE</div>
+  <div class="h2row"><h2>4. 창고기준원가(WH Price)</h2><a class="up" href="#toc-ko">↑ 목차</a></div>
+  <div class="conc"><b>정의</b> : CIF에 공통비용을 더하고 관리환율 USD 1 = IDR 18,500을 적용한 창고 입고 기준 원가. 견적・판매 마진의 단일 기준</div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>구분</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td>산식</td><td>(CIF + 공통비용) × 관리환율. 로컬 품목은 Buy Price + 공통비용</td></tr>
+      <tr><td>통화・세금</td><td>IDR, PPN 별도 (WH-PPN)</td></tr>
+      <tr><td>원본 자료</td><td>구글드라이브 「WHM 월별-IT공유」 폴더 「00_WH MASTER DATA」 (11월 기준 633품목)</td></tr>
+      <tr><td>갱신 주기</td><td>매월 말일 기준. 12월부터 변경 품목만 「00_WH MASTER 변경분_&lt;월&gt;」 파일로 공유</td></tr>
+      <tr><td>ASM 위치</td><td>Master Data > Purchase Cost(M) > All (조회) / Upload Cost (CSV 업로드・이력)</td></tr>
+      <tr><td>매칭 키</td><td>Article No.</td></tr>
+      <tr><td>사용처</td><td>Quotation, Customer PO, Sales Order 마진 계산</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Finance Cost와의 구분</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>항목</th><th>WH Price</th><th>Finance Cost</th></tr></thead>
+    <tbody>
+      <tr><td>성격</td><td>관리 원가 (사전 기준)</td><td>회계 원가 (사후 실적)</td></tr>
+      <tr><td>환율</td><td>관리환율 18,500 고정</td><td>실제 환율</td></tr>
+      <tr><td>담당</td><td>구매팀</td><td>재무팀</td></tr>
+      <tr><td>용도</td><td>견적・판매 마진</td><td>회계 실적, 매출총이익</td></tr>
+      <tr><td>ASM 필드</td><td>Warehouse Price</td><td><code>finance_buy_unit_cost_idr</code>, <code>finance_close_date</code></td></tr>
+    </tbody>
+  </table></div>
+  <h3>도입 영향</h3>
+  <ul>
+    <li>비교 가능한 376개 품목 중 346개 품목은 WH Price가 Finance Cost보다 높음. 중앙값 +8.7% (WH MASTER 2026-11-11 기준)</li>
+    <li>견적 마진이 종전보다 낮게 표시되므로 영업 승인 기준 마진율 재검토 필요</li>
+  </ul>
+  <div class="fn"><b>각주</b><ol>
+    <li>근거 : 2026-11-13 이정규 부장 회신 (기존 원가는 월마감 CIF, 신규 원가는 WH PRICE(CIF + 공통비용 등)), 2026-11-24 조세권 과장 회신 (WH 마스터 갱신 주기)</li>
+  </ol></div>
+</section>
+
+<section id="s5-ko">
+  <div class="kick">05 SALES</div>
+  <div class="h2row"><h2>5. 판매가격</h2><a class="up" href="#toc-ko">↑ 목차</a></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>단계</th><th>영문 / 인니어 / 한국어</th><th>필드</th><th>정의</th><th>대상</th></tr></thead>
+    <tbody>
+      <tr><td>기준단가</td><td>Base Sales Price / Harga Dasar Penjualan / 판매 기준단가</td><td><code>base_sales_unit_price</code> (<code>sell_price</code> 통합)</td><td>Quotation 기본 단가, WH Price 대비 마진 반영</td><td>견적 기준</td></tr>
+      <tr><td>대리점가</td><td>Distributor Price / Harga Distributor / 대리점가</td><td><code>dist_price</code> (신설 검토)</td><td>대리점 공급가. WH Price 변동 시 수시 조정</td><td>대리점 (TSS・Griptek 등)</td></tr>
+      <tr><td>소매가</td><td>Retail Price / Harga Ritel / 소매가</td><td><code>retail_price</code> (정의 필요)</td><td>소매점・소규모 직거래 고객 공급가</td><td>타이어 판매점 (Toko Ban)</td></tr>
+      <tr><td>소비자가</td><td>Suggested Retail Price / Harga Konsumen / 권장소비자가</td><td><code>consumer_price</code> (정의 필요)</td><td>최종 사용자 권장가격, 시장 가격 관리 기준</td><td>최종 사용자</td></tr>
+      <tr><td>할인</td><td>Discount / Diskon / 할인</td><td><code>ref_dc_rate_per_customer</code>, <code>position_dc_rate</code>, <code>min/max_edit_dc_rate</code>, <code>combine_rate</code></td><td>고객별・직위별 할인율과 수정 범위</td><td>Quotation</td></tr>
+    </tbody>
+  </table></div>
+  <h3>산식 및 운영 원칙</h3>
+  <ul>
+    <li>견적 마진 : (기준단가 × 수량 − 할인 − WH Price × 수량) ÷ 판매금액</li>
+    <li>단계 순서 : WH Price < 기준단가 ≤ 대리점가 < 소매가 < 소비자가. 역전 시 경고</li>
+    <li>마진율과 가산율 구분 : 마진율 = (판매가 − 원가) ÷ 판매가, 가산율 = (판매가 − 원가) ÷ 원가. 사내 보고는 마진율 기준</li>
+    <li>WH Price 미등록 품목 : 원가 0 계산 금지, 「WH Price 미등록」 경고 표시</li>
+    <li>판매가격 표기 : IDR 정수, PPN 별도. 고객 견적서에만 PPN 포함가 병기</li>
+  </ul>
+</section>
+
+<section id="s6-ko">
+  <div class="kick">06 ASM STATUS</div>
+  <div class="h2row"><h2>6. ASM 구현 현황</h2><a class="up" href="#toc-ko">↑ 목차</a></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>항목</th><th>11-12 메일 제안</th><th>ASM 현재 (2026-11-30)</th><th>판정</th></tr></thead>
+    <tbody>
+      <tr><td>FOB</td><td>USD Price 유지</td><td>USD PRICE 표시 중</td><td class="ok">일치</td></tr>
+      <tr><td>로컬 구매가</td><td>Buy Price 유지</td><td>BUY PRICE 항목은 있으나 목록 첫 15건 모두 0</td><td class="ng">값 미입력</td></tr>
+      <tr><td>CIF</td><td>별도 항목 없음</td><td>없음</td><td class="tb">체계에서 누락</td></tr>
+      <tr><td>Landed Cost</td><td>신설 제안</td><td>없음</td><td class="ng">미개발</td></tr>
+      <tr><td>WH Price</td><td>제품 마스터 필드 신설</td><td>Purchase Cost(M) 월별 테이블로 구현. 2026-07~10월 4개월분 (10-31 기준 554품목)</td><td class="ok">구현 (방식 변경)</td></tr>
+      <tr><td>Finance Cost</td><td>월마감 실적원가 유지</td><td>화면 미확인. Purchase Cost 화면명이 「Monthly Closing」</td><td class="ng">확인 필요</td></tr>
+      <tr><td>기준단가</td><td>Sell Price와 통합</td><td>제품 상세에 SELL PRICE만 표시, 목록 첫 15건 모두 0. 62개 품목 기준단가 갱신 완료</td><td class="tb">통합 미완</td></tr>
+      <tr><td>대리점가</td><td>없음</td><td>없음. 구매팀 Excel 관리</td><td class="ng">ASM 미반영</td></tr>
+      <tr><td>소매가・소비자가</td><td>없음</td><td>없음</td><td class="tb">미정의</td></tr>
+      <tr><td>할인</td><td>현행 유지</td><td>Quotation DC RATE・DC AMT 표시</td><td class="ok">일치</td></tr>
+      <tr><td>견적 마진 원가</td><td>WH Price 기준</td><td>QT-20261130-607 원가 171,179 = ASC 9.00-20TR78 WH Price 171,178.64 (10-31)</td><td class="ok">적용 중</td></tr>
+    </tbody>
+  </table></div>
+  <div class="fn"><b>각주</b><ol>
+    <li>ASM 확인 범위 : /product, /product-detail/3, /purchase-cost-list, /purchase-cost-upload, QT-20261130-607 조회. 데이터 수정・저장 없음</li>
+    <li>견적 마진 원가는 화면 수치 일치로 판단한 추정. 화면에 원가 라벨은 표시되지 않음</li>
+  </ol></div>
+</section>
+
+<section id="s7-ko">
+  <div class="kick">07 ISSUES</div>
+  <div class="h2row"><h2>7. 확인 필요 사항</h2><a class="up" href="#toc-ko">↑ 목차</a></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>No.</th><th>항목</th><th>내용</th><th>확인처</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td>11월 WH MASTER 반영</td><td>11-24 요청분 633품목 미반영 추정 (ASM 최신 10-31, 554품목)</td><td>IT</td></tr>
+      <tr><td class="n">2</td><td>Finance Cost 관리 위치</td><td>별도 테이블 유지 여부, WH Price와의 혼용 방지</td><td>IT・재무팀</td></tr>
+      <tr><td class="n">3</td><td>WH Price 미등록 경고</td><td>견적 화면 경고 구현 여부 (메일 2-2항, 회신 미언급)</td><td>IT</td></tr>
+      <tr><td class="n">4</td><td>Buy Price・Sell Price 0 값</td><td>로컬 구매가 입력, Sell Price 통합 진행</td><td>구매팀・IT</td></tr>
+      <tr><td class="n">5</td><td>대리점가 ASM 등록</td><td><code>dist_price</code> 신설 여부, 2단 견적 대리점 마진 검증 필요</td><td>영업・구매팀</td></tr>
+      <tr><td class="n">6</td><td>소매가・소비자가 정의</td><td>소매가 = 소매점 공급가 정의 확정, 소비자가 운영 여부</td><td>영업</td></tr>
+      <tr><td class="n">7</td><td>CIF・Landed Cost 개발</td><td>CSR 122 잔여 범위, WH Price 검증용 실적 원가 확보</td><td>IT・구매팀</td></tr>
+      <tr><td class="n">8</td><td>공통비용 구성</td><td>WH Price 공통비용 항목・배부 기준(수량・중량・금액) 문서화</td><td>구매팀</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</div>
+<div class="L" data-l="id" lang="id">
+<div class="cover">
+  <div class="k">ASC DOCS · DATA MASTER ASM</div>
+  <h1 class="fit">Struktur Harga ASM : Alur Berbasis Harga Gudang (WH Price)</h1>
+  <p>Definisi harga beli → harga gudang → harga jual, serta status implementasi di ASM</p>
+  <div class="meta">
+    <div><b>Sistem</b>ASM (asm.ascendotyre.com)</div>
+    <div><b>Permintaan terkait</b>CSR 122 (penambahan Landed Cost・WH Price)</div>
+    <div><b>Email dasar</b>Usulan 2026-11-12, balasan 11-13・11-24</div>
+    <div><b>Pengecekan ASM</b>2026-11-30</div>
+  </div>
+</div>
+
+<nav class="toc" id="toc-id">
+  <h2>Daftar isi</h2>
+  <ol>
+    <li><a href="#s1-id"><span>01</span>Ringkasan dan kesimpulan</a></li>
+    <li><a href="#s2-id"><span>02</span>Alur berbasis gudang</a></li>
+    <li><a href="#s3-id"><span>03</span>Harga beli</a></li>
+    <li><a href="#s4-id"><span>04</span>Harga gudang (WH Price)</a></li>
+    <li><a href="#s5-id"><span>05</span>Harga jual</a></li>
+    <li><a href="#s6-id"><span>06</span>Status implementasi ASM</a></li>
+    <li><a href="#s7-id"><span>07</span>Hal yang perlu dikonfirmasi</a></li>
+  </ol>
+</nav>
+
+<section id="s1-id">
+  <div class="kick">01 OVERVIEW</div>
+  <div class="h2row"><h2>1. Ringkasan dan kesimpulan</h2><a class="up" href="#toc-id">↑ Daftar isi</a></div>
+  <div class="conc">
+    <b>Kesimpulan</b> : <b>WH Price</b><sup><a href="#f1-1-id">1</a></sup> (harga gudang) sebagai satu-satunya dasar biaya untuk margin penawaran dan penjualan. Harga beli menjadi input WH Price, harga jual disusun di atas WH Price
+  </div>
+  <ul>
+    <li>Tujuan : penyeragaman nama, definisi, penanggung jawab dan penggunaan field harga produk di ASM</li>
+    <li>Cakupan : harga beli (FOB<sup><a href="#f1-2-id">2</a></sup>・CIF<sup><a href="#f1-3-id">3</a></sup>・Landed Cost<sup><a href="#f1-4-id">4</a></sup>・harga beli lokal), WH Price, Finance Cost, harga jual (harga dasar・distributor・ritel・konsumen)</li>
+    <li>Ketentuan umum : semua harga IDR belum termasuk PPN<sup><a href="#f1-5-id">5</a></sup>. Harga beli dalam USD 2 desimal, harga jual dalam IDR bilangan bulat</li>
+    <li>Status saat ini : WH Price sudah diterapkan di ASM dan dipakai untuk margin penawaran. Landed Cost, harga distributor, ritel dan konsumen belum ada di ASM</li>
+  </ul>
+  <div class="fn"><b>Catatan</b><ol>
+    <li id="f1-1-id">WH Price (Warehouse Price / Harga Gudang / 창고기준원가) : biaya manajemen saat barang masuk gudang. CIF + biaya umum, kurs manajemen</li>
+    <li id="f1-2-id">FOB (Free On Board / Harga FOB / 본선인도가격) : harga pemasok sampai dimuat di kapal di pelabuhan muat, tanpa ongkos kirim dan asuransi (ICC Incoterms 2020)</li>
+    <li id="f1-3-id">CIF (Cost, Insurance and Freight / Harga CIF / 운임보험료포함가격) : FOB + ongkos laut + asuransi laut (ICC Incoterms 2020)</li>
+    <li id="f1-4-id">Landed Cost (Biaya Sampai Gudang / 입고원가) : total biaya aktual = CIF + bea masuk, kepabeanan, pelabuhan dan trucking darat</li>
+    <li id="f1-5-id">PPN (Pajak Pertambahan Nilai / VAT / 부가가치세) : PPN impor dapat dikreditkan sebagai Pajak Masukan, tidak dihitung sebagai biaya</li>
+  </ol></div>
+</section>
+
+<section id="s2-id">
+  <div class="kick">02 ARCHITECTURE</div>
+  <div class="h2row"><h2>2. Alur berbasis gudang</h2><a class="up" href="#toc-id">↑ Daftar isi</a></div>
+  <p>Harga beli terkumpul di gudang (WH Price); semua harga jual dan margin penawaran dihitung dari WH Price</p>
+  <div class="arch">
+<svg viewBox="0 0 1160 610" role="img" aria-label="Alur harga dari pembelian melalui gudang ke penjualan">
+<defs>
+  <marker id="ar-id" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#546E7A"/></marker>
+  <marker id="arb-id" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0062C6"/></marker>
+</defs>
+<!-- 그룹 -->
+<g fill="none" stroke-dasharray="6 5" stroke-width="1.4">
+  <rect x="16" y="40" width="340" height="540" rx="14" stroke="#90A4AE"/>
+  <rect x="396" y="40" width="360" height="540" rx="14" stroke="#0062C6"/>
+  <rect x="796" y="40" width="348" height="540" rx="14" stroke="#66BB6A"/>
+</g>
+<g font-size="13" font-weight="700">
+  <text x="32" y="30" fill="#546E7A">SOURCING · Harga beli</text>
+  <text x="412" y="30" fill="#0062C6">WAREHOUSE · Harga gudang</text>
+  <text x="812" y="30" fill="#2E7D32">SALES · Harga jual</text>
+</g>
+<!-- 연결선 -->
+<g fill="none" stroke="#546E7A" stroke-width="1.6">
+  <path d="M186,148 L186,190" marker-end="url(#ar-id)"/>
+  <path d="M186,258 L186,300" marker-end="url(#ar-id)"/>
+  <path d="M336,224 L420,224" stroke="#0062C6" stroke-width="2" marker-end="url(#arb-id)"/>
+  <path d="M336,480 L380,480 L380,300 L420,300" stroke="#0062C6" stroke-width="2" marker-end="url(#arb-id)"/>
+  <path d="M336,334 L362,334 L362,452 L420,452" stroke-dasharray="5 4" marker-end="url(#ar-id)"/>
+  <path d="M736,212 L770,212 L770,116 L816,116" stroke="#0062C6" stroke-width="2" marker-end="url(#arb-id)"/>
+  <path d="M736,300 L776,300 L776,520 L816,520" stroke="#0062C6" stroke-width="2" marker-end="url(#arb-id)"/>
+  <path d="M976,148 L976,174" marker-end="url(#ar-id)"/>
+  <path d="M976,234 L976,260" marker-end="url(#ar-id)"/>
+  <path d="M976,320 L976,346" marker-end="url(#ar-id)"/>
+  <path d="M1124,116 L1136,116 L1136,500 L1124,500" stroke-dasharray="5 4" marker-end="url(#ar-id)"/>
+</g>
+<g font-size="11" fill="#546E7A" font-weight="700" style="paint-order:stroke;stroke:light-dark(#fbfcfd,#0c141b);stroke-width:5px;stroke-linejoin:round">
+  <text x="340" y="214">+ biaya</text>
+  <text x="342" y="472">Lokal</text>
+  <text x="366" y="444">Aktual</text>
+  <text x="740" y="204">Dasar</text>
+  <text x="740" y="292">Biaya</text>
+</g>
+<!-- 노드 -->
+<g font-size="13">
+  <!-- Sourcing -->
+  <rect x="36" y="84" width="300" height="64" rx="10" fill="#ECEFF1" stroke="#90A4AE"/>
+  <text x="50" y="108" font-weight="700" fill="#1f2a33">Pemasok luar negeri FOB</text>
+  <text x="50" y="128" font-size="11.5" fill="#546E7A">usd_price · USD · harga Vendor PO</text>
+  <rect x="238" y="94" width="86" height="20" rx="10" fill="#E3F2FD"/><text x="281" y="108" font-size="10.5" text-anchor="middle" fill="#0062C6" font-weight="700">Di ASM</text>
+
+  <rect x="36" y="194" width="300" height="64" rx="10" fill="#ECEFF1" stroke="#90A4AE"/>
+  <text x="50" y="218" font-weight="700" fill="#1f2a33">CIF</text>
+  <text x="50" y="238" font-size="11.5" fill="#546E7A">FOB + ongkos laut + asuransi</text>
+  <rect x="238" y="204" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="281" y="218" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">Tidak ada</text>
+
+  <rect x="36" y="304" width="300" height="64" rx="10" fill="#ECEFF1" stroke="#90A4AE"/>
+  <text x="50" y="328" font-weight="700" fill="#1f2a33">Landed Cost</text>
+  <text x="50" y="348" font-size="11.5" fill="#546E7A">CIF × kurs aktual + bea·pabean·truk</text>
+  <rect x="238" y="314" width="86" height="20" rx="10" fill="#FDECEA"/><text x="281" y="328" font-size="10.5" text-anchor="middle" fill="#C62828" font-weight="700">Belum dibuat</text>
+
+  <rect x="36" y="448" width="300" height="64" rx="10" fill="#ECEFF1" stroke="#90A4AE"/>
+  <text x="50" y="472" font-weight="700" fill="#1f2a33">Pemasok lokal (MTI)</text>
+  <text x="50" y="492" font-size="11.5" fill="#546E7A">buy_price · IDR · tanpa PPN</text>
+  <rect x="238" y="458" width="86" height="20" rx="10" fill="#FDECEA"/><text x="281" y="472" font-size="10.5" text-anchor="middle" fill="#C62828" font-weight="700">Belum diisi</text>
+
+  <!-- Warehouse -->
+  <rect x="420" y="160" width="316" height="170" rx="12" fill="#E3F2FD" stroke="#0062C6" stroke-width="2"/>
+  <text x="438" y="192" font-size="17" font-weight="700" fill="#0062C6">WH Price</text>
+  <text x="438" y="212" font-size="11.5" fill="#1f2a33">Warehouse Price · harga gudang</text>
+  <text x="438" y="240" font-size="11.5" fill="#1f2a33">· CIF + biaya umum</text>
+  <text x="438" y="260" font-size="11.5" fill="#1f2a33">· Kurs mgmt USD 1 = IDR 18,500</text>
+  <text x="438" y="280" font-size="11.5" fill="#1f2a33">· Tanpa PPN · upload bulanan</text>
+  <text x="438" y="300" font-size="11.5" fill="#1f2a33">· Menu Purchase Cost(M)</text>
+  <rect x="638" y="174" width="86" height="20" rx="10" fill="#ffffff"/><text x="681" y="188" font-size="10.5" text-anchor="middle" fill="#0062C6" font-weight="700">Di ASM</text>
+
+  <rect x="420" y="420" width="316" height="64" rx="10" fill="#ffffff" stroke="#90A4AE"/>
+  <text x="438" y="444" font-weight="700" fill="#1f2a33">Finance Cost</text>
+  <text x="438" y="464" font-size="11.5" fill="#546E7A">Aktual tutup bulan · Finance · akuntansi</text>
+  <rect x="638" y="430" width="86" height="20" rx="10" fill="#FDECEA"/><text x="681" y="444" font-size="10.5" text-anchor="middle" fill="#C62828" font-weight="700">Perlu cek</text>
+
+  <text x="438" y="540" font-size="11" fill="#546E7A">PIC WH MASTER : Purchasing (akhir bulan)</text>
+  <text x="438" y="558" font-size="11" fill="#546E7A">Upload ASM : IT (cocok Article No.)</text>
+
+  <!-- Sales -->
+  <rect x="816" y="84" width="308" height="64" rx="10" fill="#E8F5E9" stroke="#66BB6A"/>
+  <text x="830" y="108" font-weight="700" fill="#1f2a33">Base Sales Price</text>
+  <text x="830" y="128" font-size="11.5" fill="#546E7A">Harga dasar · gabung Sell Price</text>
+  <rect x="1026" y="94" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="108" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">Belum gabung</text>
+
+  <rect x="816" y="178" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
+  <text x="830" y="201" font-weight="700" fill="#1f2a33">Harga distributor</text>
+  <text x="830" y="221" font-size="11.5" fill="#546E7A">dist_price · ke distributor</text>
+  <rect x="1026" y="186" width="86" height="20" rx="10" fill="#FDECEA"/><text x="1069" y="200" font-size="10.5" text-anchor="middle" fill="#C62828" font-weight="700">Excel saja</text>
+
+  <rect x="816" y="264" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
+  <text x="830" y="287" font-weight="700" fill="#1f2a33">Harga ritel</text>
+  <text x="830" y="307" font-size="11.5" fill="#546E7A">retail_price · ke toko</text>
+  <rect x="1026" y="272" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="286" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">Belum jelas</text>
+
+  <rect x="816" y="350" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
+  <text x="830" y="373" font-weight="700" fill="#1f2a33">Harga konsumen</text>
+  <text x="830" y="393" font-size="11.5" fill="#546E7A">consumer_price · harga anjuran</text>
+  <rect x="1026" y="358" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="372" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">Belum jelas</text>
+
+  <rect x="816" y="470" width="308" height="84" rx="10" fill="#E3F2FD" stroke="#0062C6" stroke-width="1.6"/>
+  <text x="830" y="494" font-weight="700" fill="#0062C6">Margin Quotation · SO</text>
+  <text x="830" y="514" font-size="11" fill="#1f2a33">(Penjualan − WH Price × qty)</text>
+  <text x="830" y="532" font-size="11" fill="#1f2a33">÷ Penjualan · termasuk diskon</text>
+  <rect x="1026" y="478" width="86" height="20" rx="10" fill="#ffffff"/><text x="1069" y="492" font-size="10.5" text-anchor="middle" fill="#0062C6" font-weight="700">Diterapkan</text>
+</g>
+</svg>
+  </div>
+  <div class="legend">
+    <span><i style="background:#E3F2FD;border:1px solid #0062C6"></i>Di ASM・diterapkan</span>
+    <span><i style="background:#FDECEA"></i>Belum dibuat・belum diisi・perlu cek</span>
+    <span><i style="background:#ECEFF1;border:1px solid #90A4AE"></i>Belum jelas・belum digabung</span>
+    <span>Garis : alur harga · Putus-putus : referensi・aktual</span>
+  </div>
+  <h3>Ringkasan alur</h3>
+  <ul>
+    <li>Masuk : barang impor FOB → CIF → ditambah biaya umum; barang lokal dari Buy Price ke WH Price</li>
+    <li>Gudang : WH Price ditetapkan sebulan sekali dan diunggah ke ASM. Dasar biaya tunggal untuk penawaran dan penjualan</li>
+    <li>Keluar : harga dasar → harga distributor → harga ritel → harga konsumen</li>
+    <li>Margin : margin terhadap WH Price dihitung otomatis di Quotation・Sales Order</li>
+    <li>Akuntansi : Finance Cost dikelola terpisah sebagai biaya aktual tutup bulan. Landed Cost untuk verifikasi WH Price</li>
+  </ul>
+</section>
+
+<section id="s3-id">
+  <div class="kick">03 PURCHASE</div>
+  <div class="h2row"><h2>3. Harga beli</h2><a class="up" href="#toc-id">↑ Daftar isi</a></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Item</th><th>EN / ID / KO</th><th>Field ASM</th><th>Definisi</th><th>Satuan</th><th>PIC</th></tr></thead>
+    <tbody>
+      <tr><td>FOB</td><td>Free On Board / Harga FOB / 본선인도가격</td><td><code>usd_price</code></td><td>Harga Vendor PO terakhir yang dikonfirmasi, tanpa ongkos kirim・asuransi</td><td>USD, 2 desimal</td><td>Purchasing</td></tr>
+      <tr><td>CIF</td><td>Cost, Insurance and Freight / Harga CIF / 운임보험료포함가격</td><td>Belum ada (perlu ditinjau)</td><td>FOB + ongkos laut + asuransi laut. Kontrak C&F dikonversi dengan menambah asuransi</td><td>USD, 2 desimal</td><td>Purchasing</td></tr>
+      <tr><td>Landed Cost</td><td>Landed Cost / Biaya Sampai Gudang / 입고원가</td><td>Belum ada (diusulkan di CSR 122)</td><td>CIF × kurs aktual + bea masuk + kepabeanan・pelabuhan + trucking darat</td><td>IDR, tanpa PPN</td><td>Perhitungan otomatis</td></tr>
+      <tr><td>Harga beli lokal</td><td>Buy Price / Harga Beli Lokal / 로컬 구매가</td><td><code>buy_price</code></td><td>Harga Vendor PO terakhir dari pemasok lokal (MTI dll.)</td><td>IDR, tanpa PPN</td><td>Purchasing</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Ketentuan komponen biaya</h3>
+  <ul>
+    <li>Termasuk : bea masuk (Bea Masuk), tidak dapat dikreditkan</li>
+    <li>Tidak termasuk : PPN impor (Pajak Masukan), PPh 22 impor (kredit PPh Badan)</li>
+    <li>Tarif pajak HS Code (BM・PPN・PPH) di detail produk ASM dapat dipakai untuk perhitungan otomatis Landed Cost</li>
+  </ul>
+  <div class="fn"><b>Catatan</b><ol>
+    <li>Dasar : ICC Incoterms 2020 (FOB・CFR・CIF), PMK 34/PMK.010/2017 (PPh 22 impor). Tarif perlu dicek ulang sesuai PMK yang berlaku saat impor</li>
+  </ol></div>
+</section>
+
+<section id="s4-id">
+  <div class="kick">04 WAREHOUSE</div>
+  <div class="h2row"><h2>4. Harga gudang (WH Price)</h2><a class="up" href="#toc-id">↑ Daftar isi</a></div>
+  <div class="conc"><b>Definisi</b> : CIF ditambah biaya umum dengan kurs manajemen USD 1 = IDR 18,500, berbasis barang masuk gudang. Dasar tunggal margin penawaran dan penjualan</div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Item</th><th>Ketentuan</th></tr></thead>
+    <tbody>
+      <tr><td>Rumus</td><td>(CIF + biaya umum) × kurs manajemen. Barang lokal : Buy Price + biaya umum</td></tr>
+      <tr><td>Mata uang・pajak</td><td>IDR, tanpa PPN (WH-PPN)</td></tr>
+      <tr><td>File sumber</td><td>Folder Google Drive 「WHM 월별-IT공유」 > 「00_WH MASTER DATA」 (633 item, November)</td></tr>
+      <tr><td>Siklus update</td><td>Per akhir bulan. Mulai Desember, hanya item yang berubah di 「00_WH MASTER 변경분_&lt;bulan&gt;」</td></tr>
+      <tr><td>Lokasi di ASM</td><td>Master Data > Purchase Cost(M) > All (lihat) / Upload Cost (upload CSV・riwayat)</td></tr>
+      <tr><td>Kunci pencocokan</td><td>Article No.</td></tr>
+      <tr><td>Dipakai di</td><td>Margin Quotation, Customer PO, Sales Order</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Perbedaan WH Price dan Finance Cost</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Item</th><th>WH Price</th><th>Finance Cost</th></tr></thead>
+    <tbody>
+      <tr><td>Sifat</td><td>Biaya manajemen (standar, di awal)</td><td>Biaya akuntansi (aktual, di akhir)</td></tr>
+      <tr><td>Kurs</td><td>Kurs manajemen tetap 18,500</td><td>Kurs aktual</td></tr>
+      <tr><td>PIC</td><td>Purchasing</td><td>Finance</td></tr>
+      <tr><td>Penggunaan</td><td>Margin penawaran・penjualan</td><td>Hasil akuntansi, laba kotor</td></tr>
+      <tr><td>Field ASM</td><td>Warehouse Price</td><td><code>finance_buy_unit_cost_idr</code>, <code>finance_close_date</code></td></tr>
+    </tbody>
+  </table></div>
+  <h3>Dampak</h3>
+  <ul>
+    <li>346 dari 376 item yang dapat dibandingkan memiliki WH Price lebih tinggi dari Finance Cost. Median +8.7% (WH MASTER 2026-11-11)</li>
+    <li>Margin penawaran tampil lebih rendah dari sebelumnya. Batas margin persetujuan penjualan perlu ditinjau</li>
+  </ul>
+  <div class="fn"><b>Catatan</b><ol>
+    <li>Dasar : balasan IT 2026-11-13 (biaya lama : CIF tutup bulan, biaya baru : WH PRICE = CIF + biaya umum), balasan Purchasing 2026-11-24 (siklus update WH master)</li>
+  </ol></div>
+</section>
+
+<section id="s5-id">
+  <div class="kick">05 SALES</div>
+  <div class="h2row"><h2>5. Harga jual</h2><a class="up" href="#toc-id">↑ Daftar isi</a></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Tingkat</th><th>EN / ID / KO</th><th>Field</th><th>Definisi</th><th>Sasaran</th></tr></thead>
+    <tbody>
+      <tr><td>Harga dasar</td><td>Base Sales Price / Harga Dasar Penjualan / 판매 기준단가</td><td><code>base_sales_unit_price</code> (gabung <code>sell_price</code>)</td><td>Harga dasar penawaran dengan margin di atas WH Price</td><td>Dasar penawaran</td></tr>
+      <tr><td>Harga distributor</td><td>Distributor Price / Harga Distributor / 대리점가</td><td><code>dist_price</code> (perlu ditinjau)</td><td>Harga jual ke distributor. Disesuaikan saat WH Price berubah</td><td>Distributor (TSS・Griptek dll.)</td></tr>
+      <tr><td>Harga ritel</td><td>Retail Price / Harga Ritel / 소매가</td><td><code>retail_price</code> (perlu didefinisikan)</td><td>Harga jual ke toko dan pelanggan langsung skala kecil</td><td>Toko Ban</td></tr>
+      <tr><td>Harga konsumen</td><td>Suggested Retail Price / Harga Konsumen / 권장소비자가</td><td><code>consumer_price</code> (perlu didefinisikan)</td><td>Harga anjuran untuk pengguna akhir, acuan harga pasar</td><td>Pengguna akhir</td></tr>
+      <tr><td>Diskon</td><td>Discount / Diskon / 할인</td><td><code>ref_dc_rate_per_customer</code>, <code>position_dc_rate</code>, <code>min/max_edit_dc_rate</code>, <code>combine_rate</code></td><td>Tarif diskon per pelanggan・jabatan dan batas perubahan</td><td>Quotation</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Rumus dan ketentuan</h3>
+  <ul>
+    <li>Margin penawaran : (harga dasar × qty − diskon − WH Price × qty) ÷ nilai penjualan</li>
+    <li>Urutan harga : WH Price < harga dasar ≤ distributor < ritel < konsumen. Peringatan jika terbalik</li>
+    <li>Margin vs markup : margin = (harga − biaya) ÷ harga, markup = (harga − biaya) ÷ biaya. Laporan internal memakai margin</li>
+    <li>Item tanpa WH Price : dilarang dihitung dengan biaya 0, tampilkan peringatan 「WH Price belum terdaftar」</li>
+    <li>Format harga jual : IDR bilangan bulat, tanpa PPN. Harga termasuk PPN hanya di penawaran ke pelanggan</li>
+  </ul>
+</section>
+
+<section id="s6-id">
+  <div class="kick">06 ASM STATUS</div>
+  <div class="h2row"><h2>6. Status implementasi ASM</h2><a class="up" href="#toc-id">↑ Daftar isi</a></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Item</th><th>Usulan email 11-12</th><th>ASM saat ini (2026-11-30)</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>FOB</td><td>USD Price tetap</td><td>USD PRICE tampil</td><td class="ok">Sesuai</td></tr>
+      <tr><td>Harga beli lokal</td><td>Buy Price tetap</td><td>Field BUY PRICE ada, 15 item pertama semuanya 0</td><td class="ng">Belum diisi</td></tr>
+      <tr><td>CIF</td><td>Tidak ada field</td><td>Tidak ada</td><td class="tb">Belum masuk struktur</td></tr>
+      <tr><td>Landed Cost</td><td>Diusulkan field baru</td><td>Tidak ada</td><td class="ng">Belum dikembangkan</td></tr>
+      <tr><td>WH Price</td><td>Field baru di master produk</td><td>Diterapkan sebagai tabel bulanan di Purchase Cost(M). Jul~Okt 2026 (554 item per 10-31)</td><td class="ok">Diterapkan (metode berubah)</td></tr>
+      <tr><td>Finance Cost</td><td>Tetap biaya aktual tutup bulan</td><td>Layar tidak ditemukan. Layar Purchase Cost berjudul 「Monthly Closing」</td><td class="ng">Perlu konfirmasi</td></tr>
+      <tr><td>Harga dasar</td><td>Digabung dengan Sell Price</td><td>Detail produk hanya SELL PRICE, 15 item pertama semuanya 0. Harga dasar 62 item sudah diperbarui</td><td class="tb">Penggabungan belum selesai</td></tr>
+      <tr><td>Harga distributor</td><td>Tidak ada</td><td>Tidak ada. Dikelola Purchasing di Excel</td><td class="ng">Belum di ASM</td></tr>
+      <tr><td>Ritel・konsumen</td><td>Tidak ada</td><td>Tidak ada</td><td class="tb">Belum didefinisikan</td></tr>
+      <tr><td>Diskon</td><td>Tetap</td><td>DC RATE・DC AMT tampil di Quotation</td><td class="ok">Sesuai</td></tr>
+      <tr><td>Biaya margin penawaran</td><td>Berbasis WH Price</td><td>QT-20261130-607 biaya 171,179 = WH Price ASC 9.00-20TR78 171,178.64 (10-31)</td><td class="ok">Sudah diterapkan</td></tr>
+    </tbody>
+  </table></div>
+  <div class="fn"><b>Catatan</b><ol>
+    <li>Halaman ASM yang dicek : /product, /product-detail/3, /purchase-cost-list, /purchase-cost-upload, QT-20261130-607. Tidak ada data yang diubah atau disimpan</li>
+    <li>Biaya margin penawaran disimpulkan dari kecocokan angka. Label biaya tidak tampil di layar</li>
+  </ol></div>
+</section>
+
+<section id="s7-id">
+  <div class="kick">07 ISSUES</div>
+  <div class="h2row"><h2>7. Hal yang perlu dikonfirmasi</h2><a class="up" href="#toc-id">↑ Daftar isi</a></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>No.</th><th>Item</th><th>Isi</th><th>Konfirmasi ke</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td>WH MASTER November</td><td>633 item yang diminta 11-24 kemungkinan belum diunggah (ASM terakhir 10-31, 554 item)</td><td>IT</td></tr>
+      <tr><td class="n">2</td><td>Lokasi Finance Cost</td><td>Tetap di tabel terpisah atau tidak, hindari tercampur dengan WH Price</td><td>IT・Finance</td></tr>
+      <tr><td class="n">3</td><td>Peringatan WH Price kosong</td><td>Peringatan di layar penawaran sudah ada atau belum (email poin 2-2, belum dijawab)</td><td>IT</td></tr>
+      <tr><td class="n">4</td><td>Buy Price・Sell Price bernilai 0</td><td>Input harga beli lokal, selesaikan penggabungan Sell Price</td><td>Purchasing・IT</td></tr>
+      <tr><td class="n">5</td><td>Harga distributor di ASM</td><td>Tambah <code>dist_price</code> atau tidak, diperlukan untuk cek margin distributor pada penawaran 2 tingkat</td><td>Sales・Purchasing</td></tr>
+      <tr><td class="n">6</td><td>Definisi ritel・konsumen</td><td>Konfirmasi ritel = harga jual ke toko, putuskan penggunaan harga konsumen</td><td>Sales</td></tr>
+      <tr><td class="n">7</td><td>Pengembangan CIF・Landed Cost</td><td>Sisa cakupan CSR 122, biaya aktual untuk verifikasi WH Price</td><td>IT・Purchasing</td></tr>
+      <tr><td class="n">8</td><td>Komponen biaya umum</td><td>Dokumentasi item biaya umum WH Price dan dasar alokasi (qty・berat・nilai)</td><td>Purchasing</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+</div>
+<div class="L" data-l="en" lang="en">
+<div class="cover">
+  <div class="k">ASC DOCS · ASM MASTER DATA</div>
+  <h1 class="fit">ASM Price Structure : Warehouse Price (WH Price) Centered Flow</h1>
+  <p>Definitions of purchase price → warehouse cost → selling price, and ASM implementation status</p>
+  <div class="meta">
+    <div><b>System</b>ASM (asm.ascendotyre.com)</div>
+    <div><b>Related request</b>CSR 122 (add Landed Cost・WH Price)</div>
+    <div><b>Source emails</b>Proposal 2026-11-12, replies 11-13・11-24</div>
+    <div><b>ASM checked</b>2026-11-30</div>
+  </div>
+</div>
+
+<nav class="toc" id="toc-en">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#s1-en"><span>01</span>Overview and conclusion</a></li>
+    <li><a href="#s2-en"><span>02</span>Warehouse-centered flow</a></li>
+    <li><a href="#s3-en"><span>03</span>Purchase price</a></li>
+    <li><a href="#s4-en"><span>04</span>Warehouse Price (WH Price)</a></li>
+    <li><a href="#s5-en"><span>05</span>Selling price</a></li>
+    <li><a href="#s6-en"><span>06</span>ASM implementation status</a></li>
+    <li><a href="#s7-en"><span>07</span>Open items</a></li>
+  </ol>
+</nav>
+
+<section id="s1-en">
+  <div class="kick">01 OVERVIEW</div>
+  <div class="h2row"><h2>1. Overview and conclusion</h2><a class="up" href="#toc-en">↑ Contents</a></div>
+  <div class="conc">
+    <b>Conclusion</b> : <b>WH Price</b><sup><a href="#f1-1-en">1</a></sup> (warehouse cost) as the single cost basis for quotation and sales margin. Purchase prices are inputs to WH Price; selling prices are built on top of WH Price
+  </div>
+  <ul>
+    <li>Purpose : unify names, definitions, owners and usage of ASM product price fields</li>
+    <li>Scope : purchase price (FOB<sup><a href="#f1-2-en">2</a></sup>・CIF<sup><a href="#f1-3-en">3</a></sup>・Landed Cost<sup><a href="#f1-4-en">4</a></sup>・local buy price), WH Price, Finance Cost, selling price (base price・distributor・retail・consumer)</li>
+    <li>Common rule : all IDR prices exclude PPN<sup><a href="#f1-5-en">5</a></sup>. Purchase unit prices in USD with 2 decimals, selling prices in IDR integers</li>
+    <li>Current status : WH Price implemented in ASM and used for quotation margin. Landed Cost, distributor, retail and consumer prices not in ASM</li>
+  </ul>
+  <div class="fn"><b>Notes</b><ol>
+    <li id="f1-1-en">WH Price (Warehouse Price / Harga Gudang / 창고기준원가) : management cost at warehouse receipt. CIF + common costs, management exchange rate</li>
+    <li id="f1-2-en">FOB (Free On Board / Harga FOB / 본선인도가격) : supplier price until loaded on board at port of shipment, excluding freight and insurance (ICC Incoterms 2020)</li>
+    <li id="f1-3-en">CIF (Cost, Insurance and Freight / Harga CIF / 운임보험료포함가격) : FOB + ocean freight + marine insurance (ICC Incoterms 2020)</li>
+    <li id="f1-4-en">Landed Cost (Biaya Sampai Gudang / 입고원가) : actual total cost = CIF + import duty, customs, port and inland trucking</li>
+    <li id="f1-5-en">PPN (Pajak Pertambahan Nilai / VAT / 부가가치세) : import PPN is creditable input tax, excluded from cost</li>
+  </ol></div>
+</section>
+
+<section id="s2-en">
+  <div class="kick">02 ARCHITECTURE</div>
+  <div class="h2row"><h2>2. Warehouse-centered flow</h2><a class="up" href="#toc-en">↑ Contents</a></div>
+  <p>Purchase prices converge into the warehouse (WH Price); all selling prices and quotation margins are calculated from WH Price</p>
+  <div class="arch">
+<svg viewBox="0 0 1160 610" role="img" aria-label="Price flow from purchasing through warehouse to sales">
+<defs>
+  <marker id="ar-en" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#546E7A"/></marker>
+  <marker id="arb-en" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0062C6"/></marker>
+</defs>
+<!-- 그룹 -->
+<g fill="none" stroke-dasharray="6 5" stroke-width="1.4">
+  <rect x="16" y="40" width="340" height="540" rx="14" stroke="#90A4AE"/>
+  <rect x="396" y="40" width="360" height="540" rx="14" stroke="#0062C6"/>
+  <rect x="796" y="40" width="348" height="540" rx="14" stroke="#66BB6A"/>
+</g>
+<g font-size="13" font-weight="700">
+  <text x="32" y="30" fill="#546E7A">SOURCING · Purchase price</text>
+  <text x="412" y="30" fill="#0062C6">WAREHOUSE · Warehouse cost</text>
+  <text x="812" y="30" fill="#2E7D32">SALES · Selling price</text>
+</g>
+<!-- 연결선 -->
+<g fill="none" stroke="#546E7A" stroke-width="1.6">
+  <path d="M186,148 L186,190" marker-end="url(#ar-en)"/>
+  <path d="M186,258 L186,300" marker-end="url(#ar-en)"/>
+  <path d="M336,224 L420,224" stroke="#0062C6" stroke-width="2" marker-end="url(#arb-en)"/>
+  <path d="M336,480 L380,480 L380,300 L420,300" stroke="#0062C6" stroke-width="2" marker-end="url(#arb-en)"/>
+  <path d="M336,334 L362,334 L362,452 L420,452" stroke-dasharray="5 4" marker-end="url(#ar-en)"/>
+  <path d="M736,212 L770,212 L770,116 L816,116" stroke="#0062C6" stroke-width="2" marker-end="url(#arb-en)"/>
+  <path d="M736,300 L776,300 L776,520 L816,520" stroke="#0062C6" stroke-width="2" marker-end="url(#arb-en)"/>
+  <path d="M976,148 L976,174" marker-end="url(#ar-en)"/>
+  <path d="M976,234 L976,260" marker-end="url(#ar-en)"/>
+  <path d="M976,320 L976,346" marker-end="url(#ar-en)"/>
+  <path d="M1124,116 L1136,116 L1136,500 L1124,500" stroke-dasharray="5 4" marker-end="url(#ar-en)"/>
+</g>
+<g font-size="11" fill="#546E7A" font-weight="700" style="paint-order:stroke;stroke:light-dark(#fbfcfd,#0c141b);stroke-width:5px;stroke-linejoin:round">
+  <text x="340" y="214">+ common</text>
+  <text x="342" y="472">Local</text>
+  <text x="366" y="444">Actual</text>
+  <text x="740" y="204">Base</text>
+  <text x="740" y="292">Cost</text>
+</g>
+<!-- 노드 -->
+<g font-size="13">
+  <!-- Sourcing -->
+  <rect x="36" y="84" width="300" height="64" rx="10" fill="#ECEFF1" stroke="#90A4AE"/>
+  <text x="50" y="108" font-weight="700" fill="#1f2a33">Overseas supplier FOB</text>
+  <text x="50" y="128" font-size="11.5" fill="#546E7A">usd_price · USD · Vendor PO price</text>
+  <rect x="238" y="94" width="86" height="20" rx="10" fill="#E3F2FD"/><text x="281" y="108" font-size="10.5" text-anchor="middle" fill="#0062C6" font-weight="700">In ASM</text>
+
+  <rect x="36" y="194" width="300" height="64" rx="10" fill="#ECEFF1" stroke="#90A4AE"/>
+  <text x="50" y="218" font-weight="700" fill="#1f2a33">CIF</text>
+  <text x="50" y="238" font-size="11.5" fill="#546E7A">FOB + ocean freight + insurance</text>
+  <rect x="238" y="204" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="281" y="218" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">No field</text>
+
+  <rect x="36" y="304" width="300" height="64" rx="10" fill="#ECEFF1" stroke="#90A4AE"/>
+  <text x="50" y="328" font-weight="700" fill="#1f2a33">Landed Cost</text>
+  <text x="50" y="348" font-size="11.5" fill="#546E7A">CIF × actual rate + duty·port·truck</text>
+  <rect x="238" y="314" width="86" height="20" rx="10" fill="#FDECEA"/><text x="281" y="328" font-size="10.5" text-anchor="middle" fill="#C62828" font-weight="700">Not built</text>
+
+  <rect x="36" y="448" width="300" height="64" rx="10" fill="#ECEFF1" stroke="#90A4AE"/>
+  <text x="50" y="472" font-weight="700" fill="#1f2a33">Local supplier (MTI)</text>
+  <text x="50" y="492" font-size="11.5" fill="#546E7A">buy_price · IDR · excl. PPN</text>
+  <rect x="238" y="458" width="86" height="20" rx="10" fill="#FDECEA"/><text x="281" y="472" font-size="10.5" text-anchor="middle" fill="#C62828" font-weight="700">No value</text>
+
+  <!-- Warehouse -->
+  <rect x="420" y="160" width="316" height="170" rx="12" fill="#E3F2FD" stroke="#0062C6" stroke-width="2"/>
+  <text x="438" y="192" font-size="17" font-weight="700" fill="#0062C6">WH Price</text>
+  <text x="438" y="212" font-size="11.5" fill="#1f2a33">Warehouse Price · warehouse cost</text>
+  <text x="438" y="240" font-size="11.5" fill="#1f2a33">· CIF + common costs</text>
+  <text x="438" y="260" font-size="11.5" fill="#1f2a33">· Mgmt rate USD 1 = IDR 18,500</text>
+  <text x="438" y="280" font-size="11.5" fill="#1f2a33">· Excl. PPN · monthly upload</text>
+  <text x="438" y="300" font-size="11.5" fill="#1f2a33">· Purchase Cost(M) menu</text>
+  <rect x="638" y="174" width="86" height="20" rx="10" fill="#ffffff"/><text x="681" y="188" font-size="10.5" text-anchor="middle" fill="#0062C6" font-weight="700">In ASM</text>
+
+  <rect x="420" y="420" width="316" height="64" rx="10" fill="#ffffff" stroke="#90A4AE"/>
+  <text x="438" y="444" font-weight="700" fill="#1f2a33">Finance Cost</text>
+  <text x="438" y="464" font-size="11.5" fill="#546E7A">Month-end actual · Finance · accounting</text>
+  <rect x="638" y="430" width="86" height="20" rx="10" fill="#FDECEA"/><text x="681" y="444" font-size="10.5" text-anchor="middle" fill="#C62828" font-weight="700">To confirm</text>
+
+  <text x="438" y="540" font-size="11" fill="#546E7A">WH MASTER owner : Purchasing (month-end)</text>
+  <text x="438" y="558" font-size="11" fill="#546E7A">ASM upload : IT (Article No. match)</text>
+
+  <!-- Sales -->
+  <rect x="816" y="84" width="308" height="64" rx="10" fill="#E8F5E9" stroke="#66BB6A"/>
+  <text x="830" y="108" font-weight="700" fill="#1f2a33">Base Sales Price</text>
+  <text x="830" y="128" font-size="11.5" fill="#546E7A">Base price · merge Sell Price</text>
+  <rect x="1026" y="94" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="108" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">Merge pending</text>
+
+  <rect x="816" y="178" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
+  <text x="830" y="201" font-weight="700" fill="#1f2a33">Distributor price</text>
+  <text x="830" y="221" font-size="11.5" fill="#546E7A">dist_price · to distributors</text>
+  <rect x="1026" y="186" width="86" height="20" rx="10" fill="#FDECEA"/><text x="1069" y="200" font-size="10.5" text-anchor="middle" fill="#C62828" font-weight="700">Excel only</text>
+
+  <rect x="816" y="264" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
+  <text x="830" y="287" font-weight="700" fill="#1f2a33">Retail price</text>
+  <text x="830" y="307" font-size="11.5" fill="#546E7A">retail_price · to shops</text>
+  <rect x="1026" y="272" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="286" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">Undefined</text>
+
+  <rect x="816" y="350" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
+  <text x="830" y="373" font-weight="700" fill="#1f2a33">Consumer price</text>
+  <text x="830" y="393" font-size="11.5" fill="#546E7A">consumer_price · suggested</text>
+  <rect x="1026" y="358" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="372" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">Undefined</text>
+
+  <rect x="816" y="470" width="308" height="84" rx="10" fill="#E3F2FD" stroke="#0062C6" stroke-width="1.6"/>
+  <text x="830" y="494" font-weight="700" fill="#0062C6">Quotation · SO margin</text>
+  <text x="830" y="514" font-size="11" fill="#1f2a33">(Sales − WH Price × qty)</text>
+  <text x="830" y="532" font-size="11" fill="#1f2a33">÷ Sales · incl. discount</text>
+  <rect x="1026" y="478" width="86" height="20" rx="10" fill="#ffffff"/><text x="1069" y="492" font-size="10.5" text-anchor="middle" fill="#0062C6" font-weight="700">Applied</text>
+</g>
+</svg>
+  </div>
+  <div class="legend">
+    <span><i style="background:#E3F2FD;border:1px solid #0062C6"></i>In ASM・applied</span>
+    <span><i style="background:#FDECEA"></i>Not built・no value・to confirm</span>
+    <span><i style="background:#ECEFF1;border:1px solid #90A4AE"></i>Undefined・merge pending</span>
+    <span>Solid : price flow · Dashed : reference・actual</span>
+  </div>
+  <h3>Flow summary</h3>
+  <ul>
+    <li>Inbound : imported items FOB → CIF → plus common costs; local items from Buy Price to WH Price</li>
+    <li>Warehouse : WH Price fixed monthly and uploaded to ASM. Single cost basis for quotation and sales</li>
+    <li>Outbound : base price → distributor price → retail price → consumer price</li>
+    <li>Margin : automatic margin vs WH Price in Quotation・Sales Order</li>
+    <li>Accounting : Finance Cost kept separately as month-end actual cost. Landed Cost used to verify WH Price</li>
+  </ul>
+</section>
+
+<section id="s3-en">
+  <div class="kick">03 PURCHASE</div>
+  <div class="h2row"><h2>3. Purchase price</h2><a class="up" href="#toc-en">↑ Contents</a></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Item</th><th>EN / ID / KO</th><th>ASM field</th><th>Definition</th><th>Unit</th><th>Owner</th></tr></thead>
+    <tbody>
+      <tr><td>FOB</td><td>Free On Board / Harga FOB / 본선인도가격</td><td><code>usd_price</code></td><td>Latest confirmed Vendor PO price, excl. freight・insurance</td><td>USD, 2 decimals</td><td>Purchasing</td></tr>
+      <tr><td>CIF</td><td>Cost, Insurance and Freight / Harga CIF / 운임보험료포함가격</td><td>None (to be reviewed)</td><td>FOB + ocean freight + marine insurance. C&F contracts converted by adding insurance</td><td>USD, 2 decimals</td><td>Purchasing</td></tr>
+      <tr><td>Landed Cost</td><td>Landed Cost / Biaya Sampai Gudang / 입고원가</td><td>None (proposed in CSR 122)</td><td>CIF × actual rate + import duty (Bea Masuk) + customs・port + inland trucking</td><td>IDR, excl. PPN</td><td>Auto calculation</td></tr>
+      <tr><td>Local buy price</td><td>Buy Price / Harga Beli Lokal / 로컬 구매가</td><td><code>buy_price</code></td><td>Latest confirmed Vendor PO price from local suppliers (MTI etc.)</td><td>IDR, excl. PPN</td><td>Purchasing</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Cost inclusion rules</h3>
+  <ul>
+    <li>Included : import duty (Bea Masuk), non-creditable</li>
+    <li>Excluded : import PPN (creditable input tax), import PPh 22 (prepaid corporate income tax)</li>
+    <li>HS Code tax rates (BM・PPN・PPH) in ASM product detail usable for automatic Landed Cost calculation</li>
+  </ul>
+  <div class="fn"><b>Notes</b><ol>
+    <li>Basis : ICC Incoterms 2020 (FOB・CFR・CIF), PMK 34/PMK.010/2017 (import PPh 22). Rates to be rechecked against current PMK at clearance</li>
+  </ol></div>
+</section>
+
+<section id="s4-en">
+  <div class="kick">04 WAREHOUSE</div>
+  <div class="h2row"><h2>4. Warehouse Price (WH Price)</h2><a class="up" href="#toc-en">↑ Contents</a></div>
+  <div class="conc"><b>Definition</b> : CIF plus common costs at management rate USD 1 = IDR 18,500, warehouse receipt basis. Single basis for quotation and sales margin</div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Item</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>Formula</td><td>(CIF + common costs) × management rate. Local items : Buy Price + common costs</td></tr>
+      <tr><td>Currency・tax</td><td>IDR, excl. PPN (WH-PPN)</td></tr>
+      <tr><td>Source file</td><td>Google Drive folder 「WHM 월별-IT공유」 > 「00_WH MASTER DATA」 (633 items, November)</td></tr>
+      <tr><td>Update cycle</td><td>Month-end basis. From December, changed items only in 「00_WH MASTER 변경분_&lt;month&gt;」</td></tr>
+      <tr><td>ASM location</td><td>Master Data > Purchase Cost(M) > All (view) / Upload Cost (CSV upload・history)</td></tr>
+      <tr><td>Matching key</td><td>Article No.</td></tr>
+      <tr><td>Used in</td><td>Quotation, Customer PO, Sales Order margin</td></tr>
+    </tbody>
+  </table></div>
+  <h3>WH Price vs Finance Cost</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Item</th><th>WH Price</th><th>Finance Cost</th></tr></thead>
+    <tbody>
+      <tr><td>Nature</td><td>Management cost (standard, before)</td><td>Accounting cost (actual, after)</td></tr>
+      <tr><td>Exchange rate</td><td>Fixed management rate 18,500</td><td>Actual rate</td></tr>
+      <tr><td>Owner</td><td>Purchasing</td><td>Finance</td></tr>
+      <tr><td>Use</td><td>Quotation・sales margin</td><td>Accounting result, gross profit</td></tr>
+      <tr><td>ASM field</td><td>Warehouse Price</td><td><code>finance_buy_unit_cost_idr</code>, <code>finance_close_date</code></td></tr>
+    </tbody>
+  </table></div>
+  <h3>Impact</h3>
+  <ul>
+    <li>346 of 376 comparable items have WH Price above Finance Cost. Median +8.7% (WH MASTER 2026-11-11)</li>
+    <li>Quotation margins shown lower than before. Sales approval margin thresholds to be reviewed</li>
+  </ul>
+  <div class="fn"><b>Notes</b><ol>
+    <li>Basis : reply from IT 2026-11-13 (old cost : month-end CIF, new cost : WH PRICE = CIF + common costs), reply from Purchasing 2026-11-24 (WH master update cycle)</li>
+  </ol></div>
+</section>
+
+<section id="s5-en">
+  <div class="kick">05 SALES</div>
+  <div class="h2row"><h2>5. Selling price</h2><a class="up" href="#toc-en">↑ Contents</a></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Level</th><th>EN / ID / KO</th><th>Field</th><th>Definition</th><th>Target</th></tr></thead>
+    <tbody>
+      <tr><td>Base price</td><td>Base Sales Price / Harga Dasar Penjualan / 판매 기준단가</td><td><code>base_sales_unit_price</code> (merge <code>sell_price</code>)</td><td>Default quotation price with margin over WH Price</td><td>Quotation basis</td></tr>
+      <tr><td>Distributor price</td><td>Distributor Price / Harga Distributor / 대리점가</td><td><code>dist_price</code> (to be reviewed)</td><td>Supply price to distributors. Adjusted when WH Price changes</td><td>Distributors (TSS・Griptek etc.)</td></tr>
+      <tr><td>Retail price</td><td>Retail Price / Harga Ritel / 소매가</td><td><code>retail_price</code> (to be defined)</td><td>Supply price to retail shops and small direct customers</td><td>Tire shops (Toko Ban)</td></tr>
+      <tr><td>Consumer price</td><td>Suggested Retail Price / Harga Konsumen / 권장소비자가</td><td><code>consumer_price</code> (to be defined)</td><td>Suggested end-user price, market price reference</td><td>End users</td></tr>
+      <tr><td>Discount</td><td>Discount / Diskon / 할인</td><td><code>ref_dc_rate_per_customer</code>, <code>position_dc_rate</code>, <code>min/max_edit_dc_rate</code>, <code>combine_rate</code></td><td>Discount rates by customer・position and edit range</td><td>Quotation</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Formula and rules</h3>
+  <ul>
+    <li>Quotation margin : (base price × qty − discount − WH Price × qty) ÷ sales amount</li>
+    <li>Price order : WH Price < base price ≤ distributor < retail < consumer. Warning on reversal</li>
+    <li>Margin vs markup : margin = (price − cost) ÷ price, markup = (price − cost) ÷ cost. Internal reports use margin</li>
+    <li>Items without WH Price : no zero-cost calculation, show 「WH Price not registered」 warning</li>
+    <li>Selling price format : IDR integer, excl. PPN. PPN-inclusive price only on customer quotations</li>
+  </ul>
+</section>
+
+<section id="s6-en">
+  <div class="kick">06 ASM STATUS</div>
+  <div class="h2row"><h2>6. ASM implementation status</h2><a class="up" href="#toc-en">↑ Contents</a></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Item</th><th>11-12 email proposal</th><th>ASM now (2026-11-30)</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>FOB</td><td>Keep USD Price</td><td>USD PRICE shown</td><td class="ok">Matched</td></tr>
+      <tr><td>Local buy price</td><td>Keep Buy Price</td><td>BUY PRICE field exists, first 15 items all 0</td><td class="ng">No values</td></tr>
+      <tr><td>CIF</td><td>No field</td><td>None</td><td class="tb">Missing in structure</td></tr>
+      <tr><td>Landed Cost</td><td>New field proposed</td><td>None</td><td class="ng">Not developed</td></tr>
+      <tr><td>WH Price</td><td>New product master field</td><td>Implemented as monthly table in Purchase Cost(M). Jul~Oct 2026 (554 items as of 10-31)</td><td class="ok">Implemented (method changed)</td></tr>
+      <tr><td>Finance Cost</td><td>Keep month-end actual cost</td><td>Screen not found. Purchase Cost screen titled 「Monthly Closing」</td><td class="ng">To confirm</td></tr>
+      <tr><td>Base price</td><td>Merge with Sell Price</td><td>Only SELL PRICE in product detail, first 15 items all 0. Base price updated for 62 items</td><td class="tb">Merge pending</td></tr>
+      <tr><td>Distributor price</td><td>None</td><td>None. Managed in Excel by Purchasing</td><td class="ng">Not in ASM</td></tr>
+      <tr><td>Retail・consumer</td><td>None</td><td>None</td><td class="tb">Not defined</td></tr>
+      <tr><td>Discount</td><td>Keep current</td><td>Quotation DC RATE・DC AMT shown</td><td class="ok">Matched</td></tr>
+      <tr><td>Quotation margin cost</td><td>WH Price basis</td><td>QT-20261130-607 cost 171,179 = ASC 9.00-20TR78 WH Price 171,178.64 (10-31)</td><td class="ok">Applied</td></tr>
+    </tbody>
+  </table></div>
+  <div class="fn"><b>Notes</b><ol>
+    <li>ASM pages checked : /product, /product-detail/3, /purchase-cost-list, /purchase-cost-upload, QT-20261130-607. No data changed or saved</li>
+    <li>Quotation margin cost inferred from matching figures. No cost label shown on screen</li>
+  </ol></div>
+</section>
+
+<section id="s7-en">
+  <div class="kick">07 ISSUES</div>
+  <div class="h2row"><h2>7. Open items</h2><a class="up" href="#toc-en">↑ Contents</a></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>No.</th><th>Item</th><th>Detail</th><th>Check with</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td>November WH MASTER</td><td>633 items requested 11-24 likely not uploaded (ASM latest 10-31, 554 items)</td><td>IT</td></tr>
+      <tr><td class="n">2</td><td>Finance Cost location</td><td>Kept in separate table or not, avoid mixing with WH Price</td><td>IT・Finance</td></tr>
+      <tr><td class="n">3</td><td>Missing WH Price warning</td><td>Warning on quotation screen implemented or not (email item 2-2, no reply)</td><td>IT</td></tr>
+      <tr><td class="n">4</td><td>Buy Price・Sell Price at 0</td><td>Enter local buy prices, complete Sell Price merge</td><td>Purchasing・IT</td></tr>
+      <tr><td class="n">5</td><td>Distributor price in ASM</td><td>Add <code>dist_price</code> or not, needed to verify distributor margin in 2-tier quotes</td><td>Sales・Purchasing</td></tr>
+      <tr><td class="n">6</td><td>Retail・consumer definition</td><td>Confirm retail = supply price to shops, decide on consumer price</td><td>Sales</td></tr>
+      <tr><td class="n">7</td><td>CIF・Landed Cost development</td><td>Remaining CSR 122 scope, actual cost for WH Price verification</td><td>IT・Purchasing</td></tr>
+      <tr><td class="n">8</td><td>Common cost structure</td><td>Document WH Price common cost items and allocation basis (qty・weight・value)</td><td>Purchasing</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+</div>
+</div>
+<script>{
+const T={ko:'ASM 가격체계 정의서',id:'Struktur Harga ASM',en:'ASM Price Structure'},B={ko:'기준일',id:'Tanggal',en:'As of'};
+const fit=()=>{for(const h of document.querySelectorAll('.L.on h1.fit')){h.classList.remove('wrap');h.style.fontSize='100px';const cs=getComputedStyle(h.parentElement),w=h.parentElement.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;let f=Math.min(64,100*w/h.scrollWidth);if(f<22){h.classList.add('wrap');f=22}h.style.fontSize=Math.floor(f*10)/10+'px'}};
+const set=l=>{for(const d of document.querySelectorAll('.L'))d.classList.toggle('on',d.dataset.l===l);for(const b of document.querySelectorAll('.lang button'))b.setAttribute('aria-pressed',b.dataset.set===l);document.documentElement.lang=l;document.getElementById('dn').textContent=T[l];document.title=T[l];document.getElementById('bd').textContent=B[l]+' 2026-11-30';try{localStorage.setItem('asm-price-lang',l)}catch(e){}fit()};
+for(const b of document.querySelectorAll('.lang button'))b.addEventListener('click',()=>set(b.dataset.set));
+let l='ko';try{l=localStorage.getItem('asm-price-lang')||'ko'}catch(e){}const q=(location.search.match(/[?&]lang=(ko|id|en)/)||[])[1];if(q)l=q;
+const ro=new ResizeObserver(fit);for(const c of document.querySelectorAll('.cover'))ro.observe(c);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+set(T[l]?l:'ko');
+}</script>
+</body>
+</html>

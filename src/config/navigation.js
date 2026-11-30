@@ -46,8 +46,8 @@ export const navItems = [
         badge: SALES_FORMS.length,
       },
       {
-        label: 'ASM 가격 분류 체계',
-        labelId: 'Klasifikasi harga ASM',
+        label: 'ASM 가격체계 정의서',
+        labelId: 'Struktur harga ASM',
         icon: 'CircleDollarSign',
         to: '/csr/price-system',
       },

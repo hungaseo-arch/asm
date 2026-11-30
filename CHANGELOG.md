@@ -24,6 +24,14 @@ Pages 로 배포하므로 **`main` 이 곧 배포본**입니다.
   Data API 실측: 38행 · 이슈 01~38 각 1건 · 중복 0. 39~60 은 Notion 에도 캡쳐 없음(현지 요청 건).
   상세 §1 썸네일·「+ 캡쳐 추가」·admin 삭제 동작 확인
 
+### 2026-11-30 — ASM 가격체계 정의서 교체
+
+### Changed
+
+- **`/csr/price-system`** — 종전 「ASM 가격 분류 체계 (제안안, 2026-11-11)」 Vue 본문을
+  「ASM 가격체계 정의서 : 창고기준원가(WH Price) 중심 흐름」 v1.0 단일 HTML(`public/csr/html/ASM_가격체계_v1.0_261130.html`)
+  iframe 표시로 교체. 문서 자체에 KO・ID・EN 전환 버튼, 헤더 토글(ko/id)은 `?lang=` 으로 전달. 메뉴명도 「ASM 가격체계 정의서」로 변경
+
 ### 2026-09-14 — CSR 목록 툴바 · 업무 Flow Diagram
 
 ### Added

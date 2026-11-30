@@ -214,22 +214,22 @@ body{word-break:keep-all;overflow-wrap:break-word}
   <!-- Sales -->
   <rect x="816" y="84" width="308" height="64" rx="10" fill="#E8F5E9" stroke="#66BB6A"/>
   <text x="830" y="108" font-weight="700" fill="#1f2a33">Base Sales Price</text>
-  <text x="830" y="128" font-size="11.5" fill="#546E7A">기준단가 · Sell Price 통합 예정</text>
+  <text x="830" y="128" font-size="11.5" fill="#546E7A">직거래 정가 (지수 100)</text>
   <rect x="1026" y="94" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="108" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">통합 미완</text>
 
   <rect x="816" y="178" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
   <text x="830" y="201" font-weight="700" fill="#1f2a33">대리점가</text>
-  <text x="830" y="221" font-size="11.5" fill="#546E7A">dist_price · 대리점 공급가</text>
+  <text x="830" y="221" font-size="11.5" fill="#546E7A">dist_price · 기준단가 −7~10%</text>
   <rect x="1026" y="186" width="86" height="20" rx="10" fill="#FDECEA"/><text x="1069" y="200" font-size="10.5" text-anchor="middle" fill="#C62828" font-weight="700">Excel 관리</text>
 
   <rect x="816" y="264" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
   <text x="830" y="287" font-weight="700" fill="#1f2a33">소매가</text>
-  <text x="830" y="307" font-size="11.5" fill="#546E7A">retail_price · 소매점 공급가</text>
+  <text x="830" y="307" font-size="11.5" fill="#546E7A">retail_price · 시장 참고</text>
   <rect x="1026" y="272" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="286" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">미정의</text>
 
   <rect x="816" y="350" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
   <text x="830" y="373" font-weight="700" fill="#1f2a33">소비자가</text>
-  <text x="830" y="393" font-size="11.5" fill="#546E7A">consumer_price · 권장소비자가</text>
+  <text x="830" y="393" font-size="11.5" fill="#546E7A">consumer_price · 시장 참고</text>
   <rect x="1026" y="358" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="372" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">미정의</text>
 
   <rect x="816" y="470" width="308" height="84" rx="10" fill="#E3F2FD" stroke="#0062C6" stroke-width="1.6"/>
@@ -322,17 +322,57 @@ body{word-break:keep-all;overflow-wrap:break-word}
   <div class="scroll"><table class="stack">
     <thead><tr><th>단계</th><th>영문 / 인니어 / 한국어</th><th>필드</th><th>정의</th><th>대상</th></tr></thead>
     <tbody>
-      <tr><td>기준단가</td><td>Base Sales Price / Harga Dasar Penjualan / 판매 기준단가</td><td><code>base_sales_unit_price</code> (<code>sell_price</code> 통합)</td><td>Quotation 기본 단가, WH Price 대비 마진 반영</td><td>견적 기준</td></tr>
-      <tr><td>대리점가</td><td>Distributor Price / Harga Distributor / 대리점가</td><td><code>dist_price</code> (신설 검토)</td><td>대리점 공급가. WH Price 변동 시 수시 조정</td><td>대리점 (TSS・Griptek 등)</td></tr>
-      <tr><td>소매가</td><td>Retail Price / Harga Ritel / 소매가</td><td><code>retail_price</code> (정의 필요)</td><td>소매점・소규모 직거래 고객 공급가</td><td>타이어 판매점 (Toko Ban)</td></tr>
-      <tr><td>소비자가</td><td>Suggested Retail Price / Harga Konsumen / 권장소비자가</td><td><code>consumer_price</code> (정의 필요)</td><td>최종 사용자 권장가격, 시장 가격 관리 기준</td><td>최종 사용자</td></tr>
+      <tr><td>기준단가</td><td>Base Sales Price / Harga Dasar Penjualan / 판매 기준단가</td><td><code>base_sales_unit_price</code> (<code>sell_price</code> 통합)</td><td>직거래 고객 기준 정가(지수 100). Quotation 기본 단가</td><td>직거래 고객 (견적 기준)</td></tr>
+      <tr><td>대리점가</td><td>Distributor Price / Harga Distributor / 대리점가</td><td><code>dist_price</code> (신설 검토)</td><td>기준단가에서 분류별 할인(7~10%)을 적용한 대리점 공급가. WH Price 변동 시 조정</td><td>대리점 (TSS・Griptek 등)</td></tr>
+      <tr><td>소매가</td><td>Retail Price / Harga Ritel / 소매가</td><td><code>retail_price</code> (정의 필요)</td><td>판매점(Toko Ban)의 실수요자 판매가. 시장 조사 참고값</td><td>타이어 판매점 (Toko Ban)</td></tr>
+      <tr><td>소비자가</td><td>Suggested Retail Price / Harga Konsumen / 권장소비자가</td><td><code>consumer_price</code> (정의 필요)</td><td>최종 사용자 권장가격. 시장 가격 관리 참고값</td><td>최종 사용자</td></tr>
       <tr><td>할인</td><td>Discount / Diskon / 할인</td><td><code>ref_dc_rate_per_customer</code>, <code>position_dc_rate</code>, <code>min/max_edit_dc_rate</code>, <code>combine_rate</code></td><td>고객별・직위별 할인율과 수정 범위</td><td>Quotation</td></tr>
     </tbody>
   </table></div>
+  <h3>분류별 가격 비율 실측 (2026-09-01~11-30)</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>분류</th><th>WH ÷ 기준단가</th><th>기준단가 마진</th><th>평균 할인 (전체 / 대리점 / 직거래)</th><th>실현 마진</th><th>대리점 판매가 ÷ 직거래 판매가</th></tr></thead>
+    <tbody>
+      <tr><td>TB (트럭・버스)</td><td class="n">84.9</td><td class="n">15.1%</td><td class="n">1.4% / 5.1% / 0.9%</td><td class="n">13.9%</td><td class="n">99.2</td></tr>
+      <tr><td>LT (경트럭)</td><td class="n">80.0</td><td class="n">20.0%</td><td class="n">8.4% / 17.6% / 5.5%</td><td class="n">12.7%</td><td class="n">101.2</td></tr>
+      <tr><td>IND (산업용)</td><td class="n">80.9</td><td class="n">19.1%</td><td class="n">6.7% / 1.9% / 7.1%</td><td class="n">13.2%</td><td class="n">103.9</td></tr>
+      <tr><td>OTR</td><td class="n">69.3</td><td class="n">30.7%</td><td class="n">7.2% / 8.9% / 7.3%</td><td class="n">25.4%</td><td class="n">99.2</td></tr>
+      <tr><td>AGR (농업용)</td><td class="n">62.0</td><td class="n">38.0%</td><td class="n">10.8% / 9.8% / 10.9%</td><td class="n">30.4%</td><td class="n">100.8</td></tr>
+      <tr><td>VUL (재생)</td><td class="n">94.3</td><td class="n">5.7%</td><td class="n">0.0% / 0.0% / 0.0%</td><td class="n">5.7%</td><td class="n">101.2</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>대리점 판매가가 직거래 판매가와 같은 수준(99~104). 대리점이 재판매할 가격 여지가 거의 없음</li>
+    <li>기준단가가 사실상 모든 채널의 단일 정가로 운영. 대리점 우대는 할인율 차이(TB 5.1% vs 0.9%) 정도</li>
+    <li>TB는 기준단가 마진 15.1%로 대리점 할인 여력이 작음. OTR・AGR은 마진 여유가 큼</li>
+    <li><span class="ng">VUL 실현 마진 5.7%</span>, 판매점 경유분은 SO 기준 마진 −2.5%로 별도 점검 필요</li>
+  </ul>
+  <h3>분류별 기준 비율(안) : 기준단가 = 100</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>분류</th><th>WH Price</th><th>대리점가</th><th>기준단가</th><th>소매가 (참고)</th><th>소비자가 (참고)</th><th>대리점가 기준 자사 마진</th></tr></thead>
+    <tbody>
+      <tr><td>TB</td><td class="n">85</td><td class="n">93</td><td class="n">100</td><td class="n">105</td><td class="n">112</td><td class="n">8.6%</td></tr>
+      <tr><td>LT</td><td class="n">80</td><td class="n">92</td><td class="n">100</td><td class="n">108</td><td class="n">118</td><td class="n">13.0%</td></tr>
+      <tr><td>IND</td><td class="n">81</td><td class="n">92</td><td class="n">100</td><td class="n">108</td><td class="n">115</td><td class="n">12.0%</td></tr>
+      <tr><td>OTR</td><td class="n">69</td><td class="n">90</td><td class="n">100</td><td class="n">108</td><td class="n">115</td><td class="n">23.3%</td></tr>
+      <tr><td>AGR</td><td class="n">62</td><td class="n">90</td><td class="n">100</td><td class="n">110</td><td class="n">120</td><td class="n">31.1%</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>소비자가 = 100 환산 (WH・대리점가・기준단가・소매가) : TB 75.9・83.0・89.3・93.8 / LT 67.8・78.0・84.7・91.5 / IND 70.4・80.0・87.0・93.9 / OTR 60.0・78.3・87.0・93.9 / AGR 51.7・75.0・83.3・91.7</li>
+    <li>대리점 할인 : TB 7%, LT・IND 8%, OTR・AGR 10%. TB는 자사 마진 8.6%가 하한이므로 추가 할인 금지</li>
+    <li>소매가・소비자가 : ASM 판매 데이터로 측정 불가. 판매점 마진(TB 5~10%, 승용 20~25%) 기준의 참고값으로 시장 조사 후 확정</li>
+    <li>VUL : 기준 비율 적용 보류. 원가 재산정 후 별도 기준 수립</li>
+  </ul>
+  <div class="fn"><b>각주</b><ol>
+    <li>자료 : ASM Sales Order CONFIRMED 1,642건 중 타이어 1,252행, Quotation CONFIRMED 1,822건 중 타이어 1,456행 (2026-09-01~11-30). 금액은 PPN 별도・할인 후 기준</li>
+    <li>채널 구분 : 고객유형 DISTRIBUTOR・SUBDISTRIBUTOR와 TSS・Griptek은 대리점, 그 외 END_USER는 직거래. ASM 고객유형이 대부분 END_USER로 등록되어 있어 판매점이 직거래에 일부 섞임</li>
+    <li>대리점 판매가 ÷ 직거래 판매가 : 두 채널에서 모두 판매된 같은 품목의 단가 비교, 수량 가중</li>
+  </ol></div>
   <h3>산식 및 운영 원칙</h3>
   <ul>
     <li>견적 마진 : (기준단가 × 수량 − 할인 − WH Price × 수량) ÷ 판매금액</li>
-    <li>단계 순서 : WH Price < 기준단가 ≤ 대리점가 < 소매가 < 소비자가. 역전 시 경고</li>
+    <li>단계 순서 : WH Price < 대리점가 < 기준단가 ≤ 소매가 < 소비자가. 역전 시 경고 (2026-11-30 실측 반영, 종전 「기준단가 ≤ 대리점가」 폐기)</li>
     <li>마진율과 가산율 구분 : 마진율 = (판매가 − 원가) ÷ 판매가, 가산율 = (판매가 − 원가) ÷ 원가. 사내 보고는 마진율 기준</li>
     <li>WH Price 미등록 품목 : 원가 0 계산 금지, 「WH Price 미등록」 경고 표시</li>
     <li>판매가격 표기 : IDR 정수, PPN 별도. 고객 견적서에만 PPN 포함가 병기</li>
@@ -378,6 +418,8 @@ body{word-break:keep-all;overflow-wrap:break-word}
       <tr><td class="n">6</td><td>소매가・소비자가 정의</td><td>소매가 = 소매점 공급가 정의 확정, 소비자가 운영 여부</td><td>영업</td></tr>
       <tr><td class="n">7</td><td>CIF・Landed Cost 개발</td><td>CSR 122 잔여 범위, WH Price 검증용 실적 원가 확보</td><td>IT・구매팀</td></tr>
       <tr><td class="n">8</td><td>공통비용 구성</td><td>WH Price 공통비용 항목・배부 기준(수량・중량・금액) 문서화</td><td>구매팀</td></tr>
+      <tr><td class="n">9</td><td>고객유형 재분류</td><td>TSS 등 대리점・판매점이 END_USER로 등록. 채널별 가격 관리 전제 조건</td><td>영업・IT</td></tr>
+      <tr><td class="n">10</td><td>VUL 마진</td><td>실현 마진 5.7%, 판매점 경유분 마이너스. 원가・판매가 재점검</td><td>재생사업부</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -515,22 +557,22 @@ body{word-break:keep-all;overflow-wrap:break-word}
   <!-- Sales -->
   <rect x="816" y="84" width="308" height="64" rx="10" fill="#E8F5E9" stroke="#66BB6A"/>
   <text x="830" y="108" font-weight="700" fill="#1f2a33">Base Sales Price</text>
-  <text x="830" y="128" font-size="11.5" fill="#546E7A">Harga dasar · gabung Sell Price</text>
+  <text x="830" y="128" font-size="11.5" fill="#546E7A">Harga daftar langsung (indeks 100)</text>
   <rect x="1026" y="94" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="108" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">Belum gabung</text>
 
   <rect x="816" y="178" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
   <text x="830" y="201" font-weight="700" fill="#1f2a33">Harga distributor</text>
-  <text x="830" y="221" font-size="11.5" fill="#546E7A">dist_price · ke distributor</text>
+  <text x="830" y="221" font-size="11.5" fill="#546E7A">dist_price · dasar −7~10%</text>
   <rect x="1026" y="186" width="86" height="20" rx="10" fill="#FDECEA"/><text x="1069" y="200" font-size="10.5" text-anchor="middle" fill="#C62828" font-weight="700">Excel saja</text>
 
   <rect x="816" y="264" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
   <text x="830" y="287" font-weight="700" fill="#1f2a33">Harga ritel</text>
-  <text x="830" y="307" font-size="11.5" fill="#546E7A">retail_price · ke toko</text>
+  <text x="830" y="307" font-size="11.5" fill="#546E7A">retail_price · acuan pasar</text>
   <rect x="1026" y="272" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="286" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">Belum jelas</text>
 
   <rect x="816" y="350" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
   <text x="830" y="373" font-weight="700" fill="#1f2a33">Harga konsumen</text>
-  <text x="830" y="393" font-size="11.5" fill="#546E7A">consumer_price · harga anjuran</text>
+  <text x="830" y="393" font-size="11.5" fill="#546E7A">consumer_price · acuan pasar</text>
   <rect x="1026" y="358" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="372" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">Belum jelas</text>
 
   <rect x="816" y="470" width="308" height="84" rx="10" fill="#E3F2FD" stroke="#0062C6" stroke-width="1.6"/>
@@ -623,17 +665,57 @@ body{word-break:keep-all;overflow-wrap:break-word}
   <div class="scroll"><table class="stack">
     <thead><tr><th>Tingkat</th><th>EN / ID / KO</th><th>Field</th><th>Definisi</th><th>Sasaran</th></tr></thead>
     <tbody>
-      <tr><td>Harga dasar</td><td>Base Sales Price / Harga Dasar Penjualan / 판매 기준단가</td><td><code>base_sales_unit_price</code> (gabung <code>sell_price</code>)</td><td>Harga dasar penawaran dengan margin di atas WH Price</td><td>Dasar penawaran</td></tr>
-      <tr><td>Harga distributor</td><td>Distributor Price / Harga Distributor / 대리점가</td><td><code>dist_price</code> (perlu ditinjau)</td><td>Harga jual ke distributor. Disesuaikan saat WH Price berubah</td><td>Distributor (TSS・Griptek dll.)</td></tr>
-      <tr><td>Harga ritel</td><td>Retail Price / Harga Ritel / 소매가</td><td><code>retail_price</code> (perlu didefinisikan)</td><td>Harga jual ke toko dan pelanggan langsung skala kecil</td><td>Toko Ban</td></tr>
-      <tr><td>Harga konsumen</td><td>Suggested Retail Price / Harga Konsumen / 권장소비자가</td><td><code>consumer_price</code> (perlu didefinisikan)</td><td>Harga anjuran untuk pengguna akhir, acuan harga pasar</td><td>Pengguna akhir</td></tr>
+      <tr><td>Harga dasar</td><td>Base Sales Price / Harga Dasar Penjualan / 판매 기준단가</td><td><code>base_sales_unit_price</code> (gabung <code>sell_price</code>)</td><td>Harga daftar untuk pelanggan langsung (indeks 100). Harga dasar penawaran</td><td>Pelanggan langsung (dasar penawaran)</td></tr>
+      <tr><td>Harga distributor</td><td>Distributor Price / Harga Distributor / 대리점가</td><td><code>dist_price</code> (perlu ditinjau)</td><td>Harga dasar dikurangi diskon per kategori (7~10%), harga jual ke distributor. Disesuaikan saat WH Price berubah</td><td>Distributor (TSS・Griptek dll.)</td></tr>
+      <tr><td>Harga ritel</td><td>Retail Price / Harga Ritel / 소매가</td><td><code>retail_price</code> (perlu didefinisikan)</td><td>Harga jual toko (Toko Ban) ke pengguna akhir. Acuan pasar</td><td>Toko Ban</td></tr>
+      <tr><td>Harga konsumen</td><td>Suggested Retail Price / Harga Konsumen / 권장소비자가</td><td><code>consumer_price</code> (perlu didefinisikan)</td><td>Harga anjuran untuk pengguna akhir. Acuan pasar</td><td>Pengguna akhir</td></tr>
       <tr><td>Diskon</td><td>Discount / Diskon / 할인</td><td><code>ref_dc_rate_per_customer</code>, <code>position_dc_rate</code>, <code>min/max_edit_dc_rate</code>, <code>combine_rate</code></td><td>Tarif diskon per pelanggan・jabatan dan batas perubahan</td><td>Quotation</td></tr>
     </tbody>
   </table></div>
+  <h3>Rasio harga aktual per kategori (2026-09-01~11-30)</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Kategori</th><th>WH ÷ harga dasar</th><th>Margin harga dasar</th><th>Rata-rata diskon (semua / distributor / langsung)</th><th>Margin realisasi</th><th>Harga distributor ÷ harga langsung</th></tr></thead>
+    <tbody>
+      <tr><td>TB (truk・bus)</td><td class="n">84.9</td><td class="n">15.1%</td><td class="n">1.4% / 5.1% / 0.9%</td><td class="n">13.9%</td><td class="n">99.2</td></tr>
+      <tr><td>LT (truk ringan)</td><td class="n">80.0</td><td class="n">20.0%</td><td class="n">8.4% / 17.6% / 5.5%</td><td class="n">12.7%</td><td class="n">101.2</td></tr>
+      <tr><td>IND (industri)</td><td class="n">80.9</td><td class="n">19.1%</td><td class="n">6.7% / 1.9% / 7.1%</td><td class="n">13.2%</td><td class="n">103.9</td></tr>
+      <tr><td>OTR</td><td class="n">69.3</td><td class="n">30.7%</td><td class="n">7.2% / 8.9% / 7.3%</td><td class="n">25.4%</td><td class="n">99.2</td></tr>
+      <tr><td>AGR (pertanian)</td><td class="n">62.0</td><td class="n">38.0%</td><td class="n">10.8% / 9.8% / 10.9%</td><td class="n">30.4%</td><td class="n">100.8</td></tr>
+      <tr><td>VUL (vulkanisir)</td><td class="n">94.3</td><td class="n">5.7%</td><td class="n">0.0% / 0.0% / 0.0%</td><td class="n">5.7%</td><td class="n">101.2</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Harga distributor setara harga pelanggan langsung (99~104). Hampir tidak ada ruang harga bagi distributor untuk menjual kembali</li>
+    <li>Harga dasar berfungsi sebagai satu harga daftar untuk semua saluran. Keuntungan distributor hanya selisih diskon (TB 5.1% vs 0.9%)</li>
+    <li>Margin harga dasar TB 15.1% sehingga ruang diskon distributor kecil. Margin OTR・AGR lebih longgar</li>
+    <li><span class="ng">Margin realisasi VUL 5.7%</span>, penjualan lewat toko −2.5% (basis SO), perlu dicek terpisah</li>
+  </ul>
+  <h3>Usulan rasio standar per kategori : harga dasar = 100</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Kategori</th><th>WH Price</th><th>Distributor</th><th>Harga dasar</th><th>Ritel (acuan)</th><th>Konsumen (acuan)</th><th>Margin sendiri pada harga distributor</th></tr></thead>
+    <tbody>
+      <tr><td>TB</td><td class="n">85</td><td class="n">93</td><td class="n">100</td><td class="n">105</td><td class="n">112</td><td class="n">8.6%</td></tr>
+      <tr><td>LT</td><td class="n">80</td><td class="n">92</td><td class="n">100</td><td class="n">108</td><td class="n">118</td><td class="n">13.0%</td></tr>
+      <tr><td>IND</td><td class="n">81</td><td class="n">92</td><td class="n">100</td><td class="n">108</td><td class="n">115</td><td class="n">12.0%</td></tr>
+      <tr><td>OTR</td><td class="n">69</td><td class="n">90</td><td class="n">100</td><td class="n">108</td><td class="n">115</td><td class="n">23.3%</td></tr>
+      <tr><td>AGR</td><td class="n">62</td><td class="n">90</td><td class="n">100</td><td class="n">110</td><td class="n">120</td><td class="n">31.1%</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Konversi konsumen = 100 (WH・distributor・dasar・ritel) : TB 75.9・83.0・89.3・93.8 / LT 67.8・78.0・84.7・91.5 / IND 70.4・80.0・87.0・93.9 / OTR 60.0・78.3・87.0・93.9 / AGR 51.7・75.0・83.3・91.7</li>
+    <li>Diskon distributor : TB 7%, LT・IND 8%, OTR・AGR 10%. Margin sendiri TB 8.6% adalah batas bawah, tidak boleh diskon tambahan</li>
+    <li>Ritel・konsumen : tidak dapat diukur dari data penjualan ASM. Nilai acuan berdasarkan margin toko (TB 5~10%, mobil penumpang 20~25%), dikonfirmasi setelah survei pasar</li>
+    <li>VUL : penerapan rasio standar ditunda sampai biaya dihitung ulang</li>
+  </ul>
+  <div class="fn"><b>Catatan</b><ol>
+    <li>Data : ASM Sales Order CONFIRMED 1,642 (1,252 baris ban), Quotation CONFIRMED 1,822 (1,456 baris ban), 2026-09-01~11-30. Nilai tanpa PPN, setelah diskon</li>
+    <li>Saluran : tipe pelanggan DISTRIBUTOR・SUBDISTRIBUTOR serta TSS・Griptek sebagai distributor, END_USER lainnya sebagai pelanggan langsung. Sebagian besar pelanggan ASM terdaftar END_USER sehingga sebagian toko tercampur ke pelanggan langsung</li>
+    <li>Distributor ÷ langsung : item sama yang terjual di kedua saluran, dibobot kuantitas</li>
+  </ol></div>
   <h3>Rumus dan ketentuan</h3>
   <ul>
     <li>Margin penawaran : (harga dasar × qty − diskon − WH Price × qty) ÷ nilai penjualan</li>
-    <li>Urutan harga : WH Price < harga dasar ≤ distributor < ritel < konsumen. Peringatan jika terbalik</li>
+    <li>Urutan harga : WH Price < distributor < harga dasar ≤ ritel < konsumen. Peringatan jika terbalik (diperbarui 2026-11-30 dari data aktual, ketentuan lama 「harga dasar ≤ distributor」 dihapus)</li>
     <li>Margin vs markup : margin = (harga − biaya) ÷ harga, markup = (harga − biaya) ÷ biaya. Laporan internal memakai margin</li>
     <li>Item tanpa WH Price : dilarang dihitung dengan biaya 0, tampilkan peringatan 「WH Price belum terdaftar」</li>
     <li>Format harga jual : IDR bilangan bulat, tanpa PPN. Harga termasuk PPN hanya di penawaran ke pelanggan</li>
@@ -679,6 +761,8 @@ body{word-break:keep-all;overflow-wrap:break-word}
       <tr><td class="n">6</td><td>Definisi ritel・konsumen</td><td>Konfirmasi ritel = harga jual ke toko, putuskan penggunaan harga konsumen</td><td>Sales</td></tr>
       <tr><td class="n">7</td><td>Pengembangan CIF・Landed Cost</td><td>Sisa cakupan CSR 122, biaya aktual untuk verifikasi WH Price</td><td>IT・Purchasing</td></tr>
       <tr><td class="n">8</td><td>Komponen biaya umum</td><td>Dokumentasi item biaya umum WH Price dan dasar alokasi (qty・berat・nilai)</td><td>Purchasing</td></tr>
+      <tr><td class="n">9</td><td>Klasifikasi ulang tipe pelanggan</td><td>Distributor・toko seperti TSS terdaftar END_USER. Syarat penetapan harga per saluran</td><td>Sales・IT</td></tr>
+      <tr><td class="n">10</td><td>Margin VUL</td><td>Margin realisasi 5.7%, minus lewat toko. Cek ulang biaya・harga</td><td>Divisi vulkanisir</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -817,22 +901,22 @@ body{word-break:keep-all;overflow-wrap:break-word}
   <!-- Sales -->
   <rect x="816" y="84" width="308" height="64" rx="10" fill="#E8F5E9" stroke="#66BB6A"/>
   <text x="830" y="108" font-weight="700" fill="#1f2a33">Base Sales Price</text>
-  <text x="830" y="128" font-size="11.5" fill="#546E7A">Base price · merge Sell Price</text>
+  <text x="830" y="128" font-size="11.5" fill="#546E7A">Direct list price (index 100)</text>
   <rect x="1026" y="94" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="108" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">Merge pending</text>
 
   <rect x="816" y="178" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
   <text x="830" y="201" font-weight="700" fill="#1f2a33">Distributor price</text>
-  <text x="830" y="221" font-size="11.5" fill="#546E7A">dist_price · to distributors</text>
+  <text x="830" y="221" font-size="11.5" fill="#546E7A">dist_price · base −7~10%</text>
   <rect x="1026" y="186" width="86" height="20" rx="10" fill="#FDECEA"/><text x="1069" y="200" font-size="10.5" text-anchor="middle" fill="#C62828" font-weight="700">Excel only</text>
 
   <rect x="816" y="264" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
   <text x="830" y="287" font-weight="700" fill="#1f2a33">Retail price</text>
-  <text x="830" y="307" font-size="11.5" fill="#546E7A">retail_price · to shops</text>
+  <text x="830" y="307" font-size="11.5" fill="#546E7A">retail_price · market ref.</text>
   <rect x="1026" y="272" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="286" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">Undefined</text>
 
   <rect x="816" y="350" width="308" height="56" rx="10" fill="#ffffff" stroke="#66BB6A"/>
   <text x="830" y="373" font-weight="700" fill="#1f2a33">Consumer price</text>
-  <text x="830" y="393" font-size="11.5" fill="#546E7A">consumer_price · suggested</text>
+  <text x="830" y="393" font-size="11.5" fill="#546E7A">consumer_price · market ref.</text>
   <rect x="1026" y="358" width="86" height="20" rx="10" fill="#ECEFF1" stroke="#90A4AE"/><text x="1069" y="372" font-size="10.5" text-anchor="middle" fill="#546E7A" font-weight="700">Undefined</text>
 
   <rect x="816" y="470" width="308" height="84" rx="10" fill="#E3F2FD" stroke="#0062C6" stroke-width="1.6"/>
@@ -925,17 +1009,57 @@ body{word-break:keep-all;overflow-wrap:break-word}
   <div class="scroll"><table class="stack">
     <thead><tr><th>Level</th><th>EN / ID / KO</th><th>Field</th><th>Definition</th><th>Target</th></tr></thead>
     <tbody>
-      <tr><td>Base price</td><td>Base Sales Price / Harga Dasar Penjualan / 판매 기준단가</td><td><code>base_sales_unit_price</code> (merge <code>sell_price</code>)</td><td>Default quotation price with margin over WH Price</td><td>Quotation basis</td></tr>
-      <tr><td>Distributor price</td><td>Distributor Price / Harga Distributor / 대리점가</td><td><code>dist_price</code> (to be reviewed)</td><td>Supply price to distributors. Adjusted when WH Price changes</td><td>Distributors (TSS・Griptek etc.)</td></tr>
-      <tr><td>Retail price</td><td>Retail Price / Harga Ritel / 소매가</td><td><code>retail_price</code> (to be defined)</td><td>Supply price to retail shops and small direct customers</td><td>Tire shops (Toko Ban)</td></tr>
-      <tr><td>Consumer price</td><td>Suggested Retail Price / Harga Konsumen / 권장소비자가</td><td><code>consumer_price</code> (to be defined)</td><td>Suggested end-user price, market price reference</td><td>End users</td></tr>
+      <tr><td>Base price</td><td>Base Sales Price / Harga Dasar Penjualan / 판매 기준단가</td><td><code>base_sales_unit_price</code> (merge <code>sell_price</code>)</td><td>List price for direct customers (index 100). Default quotation price</td><td>Direct customers (quotation basis)</td></tr>
+      <tr><td>Distributor price</td><td>Distributor Price / Harga Distributor / 대리점가</td><td><code>dist_price</code> (to be reviewed)</td><td>Base price less category discount (7~10%), supply price to distributors. Adjusted when WH Price changes</td><td>Distributors (TSS・Griptek etc.)</td></tr>
+      <tr><td>Retail price</td><td>Retail Price / Harga Ritel / 소매가</td><td><code>retail_price</code> (to be defined)</td><td>Tire shop (Toko Ban) price to end users. Market reference</td><td>Tire shops (Toko Ban)</td></tr>
+      <tr><td>Consumer price</td><td>Suggested Retail Price / Harga Konsumen / 권장소비자가</td><td><code>consumer_price</code> (to be defined)</td><td>Suggested end-user price. Market reference</td><td>End users</td></tr>
       <tr><td>Discount</td><td>Discount / Diskon / 할인</td><td><code>ref_dc_rate_per_customer</code>, <code>position_dc_rate</code>, <code>min/max_edit_dc_rate</code>, <code>combine_rate</code></td><td>Discount rates by customer・position and edit range</td><td>Quotation</td></tr>
     </tbody>
   </table></div>
+  <h3>Measured price ratios by category (2026-09-01~11-30)</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Category</th><th>WH ÷ base price</th><th>Base price margin</th><th>Avg. discount (all / distributor / direct)</th><th>Realized margin</th><th>Distributor price ÷ direct price</th></tr></thead>
+    <tbody>
+      <tr><td>TB (truck・bus)</td><td class="n">84.9</td><td class="n">15.1%</td><td class="n">1.4% / 5.1% / 0.9%</td><td class="n">13.9%</td><td class="n">99.2</td></tr>
+      <tr><td>LT (light truck)</td><td class="n">80.0</td><td class="n">20.0%</td><td class="n">8.4% / 17.6% / 5.5%</td><td class="n">12.7%</td><td class="n">101.2</td></tr>
+      <tr><td>IND (industrial)</td><td class="n">80.9</td><td class="n">19.1%</td><td class="n">6.7% / 1.9% / 7.1%</td><td class="n">13.2%</td><td class="n">103.9</td></tr>
+      <tr><td>OTR</td><td class="n">69.3</td><td class="n">30.7%</td><td class="n">7.2% / 8.9% / 7.3%</td><td class="n">25.4%</td><td class="n">99.2</td></tr>
+      <tr><td>AGR (agricultural)</td><td class="n">62.0</td><td class="n">38.0%</td><td class="n">10.8% / 9.8% / 10.9%</td><td class="n">30.4%</td><td class="n">100.8</td></tr>
+      <tr><td>VUL (retread)</td><td class="n">94.3</td><td class="n">5.7%</td><td class="n">0.0% / 0.0% / 0.0%</td><td class="n">5.7%</td><td class="n">101.2</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Distributor prices at the same level as direct prices (99~104). Almost no room for distributors to resell</li>
+    <li>Base price works as one list price for all channels. Distributor benefit limited to discount gap (TB 5.1% vs 0.9%)</li>
+    <li>TB base price margin 15.1% leaves little room for distributor discount. OTR・AGR have wider margins</li>
+    <li><span class="ng">VUL realized margin 5.7%</span>, sales via tire shops at −2.5% (SO basis), separate review needed</li>
+  </ul>
+  <h3>Proposed standard ratios by category : base price = 100</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Category</th><th>WH Price</th><th>Distributor</th><th>Base price</th><th>Retail (ref.)</th><th>Consumer (ref.)</th><th>Own margin at distributor price</th></tr></thead>
+    <tbody>
+      <tr><td>TB</td><td class="n">85</td><td class="n">93</td><td class="n">100</td><td class="n">105</td><td class="n">112</td><td class="n">8.6%</td></tr>
+      <tr><td>LT</td><td class="n">80</td><td class="n">92</td><td class="n">100</td><td class="n">108</td><td class="n">118</td><td class="n">13.0%</td></tr>
+      <tr><td>IND</td><td class="n">81</td><td class="n">92</td><td class="n">100</td><td class="n">108</td><td class="n">115</td><td class="n">12.0%</td></tr>
+      <tr><td>OTR</td><td class="n">69</td><td class="n">90</td><td class="n">100</td><td class="n">108</td><td class="n">115</td><td class="n">23.3%</td></tr>
+      <tr><td>AGR</td><td class="n">62</td><td class="n">90</td><td class="n">100</td><td class="n">110</td><td class="n">120</td><td class="n">31.1%</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Consumer = 100 (WH・distributor・base・retail) : TB 75.9・83.0・89.3・93.8 / LT 67.8・78.0・84.7・91.5 / IND 70.4・80.0・87.0・93.9 / OTR 60.0・78.3・87.0・93.9 / AGR 51.7・75.0・83.3・91.7</li>
+    <li>Distributor discount : TB 7%, LT・IND 8%, OTR・AGR 10%. TB own margin 8.6% is the floor, no further discount</li>
+    <li>Retail・consumer : not measurable from ASM sales data. Reference values based on shop margins (TB 5~10%, passenger 20~25%), to be confirmed by market survey</li>
+    <li>VUL : standard ratios on hold until cost is recalculated</li>
+  </ul>
+  <div class="fn"><b>Notes</b><ol>
+    <li>Data : ASM Sales Order CONFIRMED 1,642 (1,252 tire lines), Quotation CONFIRMED 1,822 (1,456 tire lines), 2026-09-01~11-30. Amounts excl. PPN, after discount</li>
+    <li>Channels : customer type DISTRIBUTOR・SUBDISTRIBUTOR plus TSS・Griptek as distributors, other END_USER as direct. Most ASM customers are registered as END_USER, so some shops are mixed into direct</li>
+    <li>Distributor ÷ direct : same items sold in both channels, quantity weighted</li>
+  </ol></div>
   <h3>Formula and rules</h3>
   <ul>
     <li>Quotation margin : (base price × qty − discount − WH Price × qty) ÷ sales amount</li>
-    <li>Price order : WH Price < base price ≤ distributor < retail < consumer. Warning on reversal</li>
+    <li>Price order : WH Price < distributor < base price ≤ retail < consumer. Warning on reversal (updated 2026-11-30 from actual data, previous 「base ≤ distributor」 dropped)</li>
     <li>Margin vs markup : margin = (price − cost) ÷ price, markup = (price − cost) ÷ cost. Internal reports use margin</li>
     <li>Items without WH Price : no zero-cost calculation, show 「WH Price not registered」 warning</li>
     <li>Selling price format : IDR integer, excl. PPN. PPN-inclusive price only on customer quotations</li>
@@ -981,6 +1105,8 @@ body{word-break:keep-all;overflow-wrap:break-word}
       <tr><td class="n">6</td><td>Retail・consumer definition</td><td>Confirm retail = supply price to shops, decide on consumer price</td><td>Sales</td></tr>
       <tr><td class="n">7</td><td>CIF・Landed Cost development</td><td>Remaining CSR 122 scope, actual cost for WH Price verification</td><td>IT・Purchasing</td></tr>
       <tr><td class="n">8</td><td>Common cost structure</td><td>Document WH Price common cost items and allocation basis (qty・weight・value)</td><td>Purchasing</td></tr>
+      <tr><td class="n">9</td><td>Customer type reclassification</td><td>Distributors・shops such as TSS registered as END_USER. Prerequisite for channel pricing</td><td>Sales・IT</td></tr>
+      <tr><td class="n">10</td><td>VUL margin</td><td>Realized margin 5.7%, negative via shops. Review cost・price</td><td>Retread division</td></tr>
     </tbody>
   </table></div>
 </section>
